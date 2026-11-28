@@ -1,6 +1,6 @@
-# Real-Time Distributed Fraud Monitoring System
+# Near Real-Time Distributed Fraud Monitoring System
 
-A multi-machine, distributed stream processing pipeline for real-time payment fraud detection built with **Apache Kafka**, **Apache Spark Structured Streaming (PySpark)**, **HDFS**, **Apache Iceberg**, and **Streamlit**.
+A multi-machine, distributed stream processing pipeline for near real-time payment fraud detection built with **Apache Kafka**, **Apache Spark Structured Streaming (PySpark)**, **HDFS**, **Apache Iceberg**, and **Streamlit**.
 
 The system scores each transaction as it arrives, applies event-time sliding-window rules, generates human-readable explanations, persists decisions and alerts to ACID Iceberg tables on HDFS, and provides an interactive investigation dashboard.
 

@@ -6,6 +6,12 @@ The system scores each transaction as it arrives, applies event-time sliding-win
 
 ---
 
+> **Team project** (this is a fork). **My contribution (Saatwik):** the VM1 ingestion layer, including the [transaction producer](vm1/producer.py) with disorder modes and the [topic verifier](vm1/verify_topic.py); producer and Kafka evidence for the baseline and four stress experiments; and documentation updates.
+
+**Result:** on the baseline run, 1,990 decisions and 129 alerts matched ground truth with 0 mismatches ([evidence](evidence/README.md)).
+
+---
+
 ## 1. System Architecture & VM Topology
 
 ```

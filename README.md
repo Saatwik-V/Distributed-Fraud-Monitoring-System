@@ -5,6 +5,12 @@
 <b>Team project</b> (this is a fork) &nbsp;·&nbsp; <b>My part:</b> the Kafka ingestion layer &nbsp;·&nbsp; <a href="#we-tried-to-break-it">Results</a> &nbsp;·&nbsp; <a href="#try-the-dashboard">Try the dashboard</a> &nbsp;·&nbsp; <a href="docs/GUIDE.md">Technical guide</a>
 </p>
 
+## Watch it in under a minute
+
+https://github.com/user-attachments/assets/23106ad4-90ef-4e13-9271-61f4e180bde9
+
+<sub>The FraudWatch dashboard in demo mode, running on the verified ground-truth results: overview, rule triggers, then filtering by decision and by rule.</sub>
+
 ## What it does
 
 Payments stream in and each one gets a verdict: **approve**, **review** or **block**. Every alert carries a plain-English reason. The pipeline runs across several machines and writes its decisions to Iceberg tables on HDFS, so they can be queried and checked later.

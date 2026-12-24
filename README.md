@@ -5,11 +5,11 @@
 <b>Team project</b> (this is a fork) &nbsp;·&nbsp; <b>My part:</b> the Kafka ingestion layer &nbsp;·&nbsp; <a href="#we-tried-to-break-it">Results</a> &nbsp;·&nbsp; <a href="#try-the-dashboard">Try the dashboard</a> &nbsp;·&nbsp; <a href="docs/GUIDE.md">Technical guide</a>
 </p>
 
-## Watch it in under a minute
+## Watch the walkthrough
 
-https://github.com/user-attachments/assets/23106ad4-90ef-4e13-9271-61f4e180bde9
+https://github.com/user-attachments/assets/087fe891-38d8-406d-9686-78a82216ec0a
 
-<sub>The FraudWatch dashboard in demo mode, running on the verified ground-truth results: overview, rule triggers, then filtering by decision and by rule.</sub>
+<sub>About 80 seconds: the problem, the approach, how the pipeline fits together, then real proof. The last part is the FraudWatch dashboard running in demo mode on the verified ground-truth results.</sub>
 
 ## What it does
 

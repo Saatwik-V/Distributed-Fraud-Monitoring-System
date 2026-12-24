@@ -1,4 +1,7 @@
-<img src="docs/assets/banner.svg" width="100%" alt="Fraud Monitor: near real-time payment fraud detection on Kafka, Spark and Iceberg">
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/banner-phone.svg">
+  <img src="docs/assets/banner.svg" width="100%" alt="Fraud Monitor: near real-time payment fraud detection on Kafka, Spark and Iceberg">
+</picture>
 
 <p align="center">
 <br>
@@ -25,7 +28,10 @@ Payments stream in and each one gets a verdict: **approve**, **review** or **blo
 
 ## How it works
 
-<img src="docs/assets/flow.svg" width="100%" alt="Producer to Kafka to Spark Structured Streaming to Iceberg on HDFS, then the dashboard and verifier">
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/flow-phone.svg">
+  <img src="docs/assets/flow.svg" width="100%" alt="Producer to Kafka to Spark Structured Streaming to Iceberg on HDFS, then the dashboard and verifier">
+</picture>
 
 Rules run on event time, so a payment is judged by when it happened, not when it arrived. Payments up to one minute late still land in the right window.
 

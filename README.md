@@ -15,11 +15,11 @@
 
 </div>
 
-## See it
+## Watch it
 
-[![A mule ring found by the system: one account pays six others, and each passes the money on](docs/v2/media/ring.png)](docs/v2/media/ring-demo.mp4)
+https://github.com/user-attachments/assets/9d5714ea-1b32-4798-a6f3-ea11e0c97332
 
-**[Watch a mule ring get caught](docs/v2/media/ring-demo.mp4)** (86 seconds) or **[open the demo](https://distributed-fraud-monitoring-system.streamlit.app/)**. The demo is always on and shows a recorded run. When the live system is on, it links there, and you can launch a fraud yourself.
+**[Open the demo](https://distributed-fraud-monitoring-system.streamlit.app/)** to try it yourself. The demo is always on and shows a recorded run. When the live system is on, it links there, and you can launch a fraud yourself.
 
 ## What it does
 
@@ -66,15 +66,15 @@ On one 4-core machine it keeps up with **500 payments a second**. Half are decid
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   replay[Payment replay] --> kafka[Kafka]
-  kafka --> spark[Spark, every 10 s]
+  kafka --> spark[Spark, every 10 seconds]
   spark --> rules[Fixed rules]
   spark --> behaviour[Behaviour model]
-  spark --> graph[Account graph, every minute]
+  spark --> links[Account graph, every minute]
   rules --> decide[Combined score and reasons]
   behaviour --> decide
-  graph --> decide
+  links --> decide
   decide --> iceberg[Iceberg tables on HDFS]
   iceberg --> site[Website]
 ```

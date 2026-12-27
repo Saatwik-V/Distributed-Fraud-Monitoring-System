@@ -66,15 +66,15 @@ On one 4-core machine it keeps up with **500 payments a second**. Half are decid
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   replay[Payment replay] --> kafka[Kafka]
-  kafka --> spark[Spark, every 10 s]
+  kafka --> spark[Spark, every 10 seconds]
   spark --> rules[Fixed rules]
   spark --> behaviour[Behaviour model]
-  spark --> graph[Account graph, every minute]
+  spark --> links[Account graph, every minute]
   rules --> decide[Combined score and reasons]
   behaviour --> decide
-  graph --> decide
+  links --> decide
   decide --> iceberg[Iceberg tables on HDFS]
   iceberg --> site[Website]
 ```

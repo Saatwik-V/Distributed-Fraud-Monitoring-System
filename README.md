@@ -59,7 +59,7 @@ The same 5,000 payments were scored with and without each failure, and every sto
 
 That was on one computer ([report](evidence/v2_failures/README.md)). On three separate Azure machines we also switched one off without a shutdown, which took away a Kafka broker, a data node and half of the Spark workers at once. After a pause of 163 s the results were again identical ([report](evidence/v2_cluster/README.md)).
 
-The live system is also watched for days at a time. The first long run failed after 15 minutes and led to a memory fix ([results so far](evidence/v2_live/README.md)).
+The live system then ran on Azure for **24 hours without a restart**, and the page was up to date in all 1,391 checks. The first attempt had failed after 15 minutes and led to a memory fix ([report](evidence/v2_live/README.md)).
 
 ## How fast is it?
 

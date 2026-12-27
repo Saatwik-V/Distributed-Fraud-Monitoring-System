@@ -1,0 +1,9 @@
+.git
+docs
+data/v2
+**/__pycache__
+.local
+evidence/*
+!evidence/v2_results
+/models
+.venv

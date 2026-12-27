@@ -34,3 +34,13 @@ warehouse/
 # Local evidence staging and Spark scratch
 evidence_tmp/
 spark-warehouse/
+
+# Generated datasets and trained models
+data/v2/
+/models/
+.playwright-mcp/
+deploy/.env
+evidence/**/*.parquet
+
+# Small batch logs behind the published pauses
+!evidence/*/runs/*.log

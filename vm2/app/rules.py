@@ -15,7 +15,7 @@ Window Interval Semantics:
 
 from datetime import datetime, timedelta, timezone
 import json
-from typing import Dict, List, Optional, Set, Tuple
+from typing import List, Optional, Tuple
 import pandas as pd
 
 
@@ -102,8 +102,6 @@ def evaluate_batch(
 
     for (acc, w_start, w_end), group in df_win.groupby(["source_account", "w_start", "w_end"]):
         sorted_group = group.sort_values(by=["ts", "transaction_id"])
-        w_start_str = w_start.strftime("%Y-%m-%d %H:%M:%S")
-        w_end_str = w_end.strftime("%Y-%m-%d %H:%M:%S")
         w_compact = w_start.strftime("%Y%m%d%H%M%S")
 
         # R2: >= 5 payments from one account
@@ -181,10 +179,13 @@ def evaluate_batch(
             })
 
     # Deduplicate R4 candidates: exactly 1 alert row per (account, window, rule)
-    # If multiple destinations exceed threshold in same window, retain highest observed_count
+    # If multiple destinations exceed threshold in same window, retain highest observed_count,
+    # then the lowest destination account so the result never depends on row order
     if r4_candidates:
         df_r4 = pd.DataFrame(r4_candidates)
-        df_r4 = df_r4.sort_values(by=["observed_count"], ascending=False).drop_duplicates(subset=["alert_id"])
+        df_r4 = df_r4.sort_values(
+            by=["observed_count", "destination_account"], ascending=[False, True]
+        ).drop_duplicates(subset=["alert_id"])
         alerts_list.extend(df_r4.to_dict(orient="records"))
 
     # Convert alerts to DataFrame

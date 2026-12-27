@@ -2,18 +2,22 @@
 
 Provides idempotent write operations for micro-batches:
 1. Table initialization (CREATE TABLE IF NOT EXISTS) for decisions and alerts
-2. Idempotent upsert / append using Spark SQL MERGE INTO or append mode
+2. Idempotent upsert using Spark SQL MERGE INTO
 3. Checkpoint management pointing to HDFS
 """
 
 import logging
-from typing import Optional
-from pyspark.sql import DataFrame, SparkSession
-from pyspark.sql.functions import col
+from contextlib import contextmanager
+from datetime import datetime, timedelta
 
-from config.config import config
+from pyspark.sql import DataFrame, SparkSession
+
+from app.history import WRITE_SECONDS, sql_ts
+
 
 logger = logging.getLogger("FraudDetectionWriter")
+# Each commit writes a file that lists every kept version. Without a limit these files fill the disk in days.
+FEW_VERSIONS = """('write.metadata.delete-after-commit.enabled'='true', 'write.metadata.previous-versions-max'='20')"""
 
 
 def initialize_iceberg_tables(spark: SparkSession, decisions_table: str, alerts_table: str):
@@ -75,7 +79,46 @@ def initialize_iceberg_tables(spark: SparkSession, decisions_table: str, alerts_
         USING iceberg
         PARTITIONED BY (rule_id)
     """)
+    for table in (decisions_table, alerts_table):
+        spark.sql(f"ALTER TABLE {table} SET TBLPROPERTIES {FEW_VERSIONS}")  # also fixes tables made before this
     logger.info("Iceberg tables verified/initialized successfully.")
+
+
+def initialize_rejects_table(spark: SparkSession, table: str):
+    spark.sql(f"""
+        CREATE TABLE IF NOT EXISTS {table} (
+            topic STRING, partition INT, offset BIGINT, kafka_ts TIMESTAMP, reason STRING, raw_value STRING
+        ) USING iceberg PARTITIONED BY (days(kafka_ts)) TBLPROPERTIES {FEW_VERSIONS}
+    """)
+
+
+@contextmanager
+def batch_view(df: DataFrame, name: str):
+    """Names `df` for one statement, then forgets it.
+
+    Spark copies a session, with its views, whenever it caches a query. A view left behind therefore links each
+    batch's plan to the one before it, back to the first, and the driver runs out of memory.
+    """
+    df.createOrReplaceTempView(name)
+    try:
+        yield
+    finally:
+        df.sparkSession.catalog.dropTempView(name)
+
+
+def write_rejects(rejected: DataFrame, table: str):
+    """Insert-only by Kafka position, so a retried batch records each broken message once.
+
+    The view exists only in the batch's own session, so the MERGE must run there too.
+    """
+    if not rejected.limit(1).count():
+        return
+    with batch_view(rejected, "batch_rejects"):
+        rejected.sparkSession.sql(f"""
+            MERGE INTO {table} t USING batch_rejects s
+            ON t.topic = s.topic AND t.partition = s.partition AND t.offset = s.offset
+            WHEN NOT MATCHED THEN INSERT *
+        """)
 
 
 def write_micro_batch_to_iceberg(
@@ -85,36 +128,36 @@ def write_micro_batch_to_iceberg(
     batch_id: int,
     decisions_table: str,
     alerts_table: str,
-    use_merge: bool = True
+    lo: datetime,
+    hi: datetime,
 ):
-    """Writes a micro-batch of decisions and alerts to Iceberg tables.
-    
-    Uses MERGE INTO by primary key to guarantee idempotency on retries/restarts.
-    """
-    if decisions_df is not None and not decisions_df.rdd.isEmpty():
-        logger.info("[Batch %d] Writing %d decisions to %s", batch_id, decisions_df.count(), decisions_table)
-        if use_merge:
-            decisions_df.createOrReplaceTempView("batch_decisions")
-            spark.sql(f"""
-                MERGE INTO {decisions_table} AS target
-                USING batch_decisions AS source
-                ON target.transaction_id = source.transaction_id
-                WHEN MATCHED THEN UPDATE SET *
-                WHEN NOT MATCHED THEN INSERT *
-            """)
-        else:
-            decisions_df.write.format("iceberg").mode("append").save(decisions_table)
+    """Upserts a micro-batch, so retries and restarts never create duplicates.
 
-    if alerts_df is not None and not alerts_df.rdd.isEmpty():
-        logger.info("[Batch %d] Writing %d alerts to %s", batch_id, alerts_df.count(), alerts_table)
-        if use_merge:
-            alerts_df.createOrReplaceTempView("batch_alerts")
-            spark.sql(f"""
-                MERGE INTO {alerts_table} AS target
-                USING batch_alerts AS source
-                ON target.alert_id = source.alert_id
-                WHEN MATCHED THEN UPDATE SET *
-                WHEN NOT MATCHED THEN INSERT *
-            """)
-        else:
-            alerts_df.write.format("iceberg").mode("append").save(alerts_table)
+    [lo, hi] is the event-time range of the new payments. The time bounds in each ON clause
+    let Iceberg skip files that cannot match; without them every batch scans the whole table.
+    A resent transaction_id therefore updates its row only if it carries the same timestamp.
+    """
+    reach = timedelta(seconds=WRITE_SECONDS)
+    first, last = sql_ts(lo - reach), sql_ts(hi + reach)
+
+    with batch_view(decisions_df, "batch_decisions"):
+        spark.sql(f"""
+            MERGE INTO {decisions_table} AS target
+            USING batch_decisions AS source
+            ON target.transaction_id = source.transaction_id
+               AND target.event_timestamp >= {first} AND target.event_timestamp <= {last}
+            WHEN MATCHED THEN UPDATE SET *
+            WHEN NOT MATCHED THEN INSERT *
+        """)
+
+    if not alerts_df.limit(1).count():
+        return
+    with batch_view(alerts_df, "batch_alerts"):
+        spark.sql(f"""
+            MERGE INTO {alerts_table} AS target
+            USING batch_alerts AS source
+            ON target.alert_id = source.alert_id
+               AND target.window_start >= {first} AND target.window_start <= {last}
+            WHEN MATCHED THEN UPDATE SET *
+            WHEN NOT MATCHED THEN INSERT *
+        """)

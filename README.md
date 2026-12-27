@@ -15,11 +15,11 @@
 
 </div>
 
-## See it
+## Watch it
 
-![A mule ring is launched on the live site. Its first payments pass, later ones are blocked, and the Rings page shows the whole group](docs/v2/media/ring-demo.gif)
+![The system explained in the first 35 seconds, then recordings of the live site: payments arriving, a mule ring being launched and caught, the group of accounts, the reasons, the results and the health page](docs/v2/media/fraud-monitor.webp)
 
-A mule ring being caught on the live site, sped up: the real ring takes about 5 minutes. **[Open the demo](https://distributed-fraud-monitoring-system.streamlit.app/)** or [download the slower video](https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System/raw/main/docs/v2/media/ring-demo.mp4) (86 seconds). The demo is always on and shows a recorded run. When the live system is on, it links there, and you can launch a fraud yourself.
+**[Open the demo](https://distributed-fraud-monitoring-system.streamlit.app/)** to try it yourself. The demo is always on and shows a recorded run. When the live system is on, it links there, and you can launch a fraud yourself.
 
 ## What it does
 
@@ -113,11 +113,7 @@ More: [put it online](docs/v2/HANDOVER.md), [questions and answers](docs/v2/INTE
 
 ## The first version
 
-Version 1 used the four rules only and ran on three laptops. Its [technical guide](docs/GUIDE.md) and [evidence](evidence/README.md) are still here, and its rules still run inside version 2. Run through the version 2 stack, they still match the original answer key: all 1,990 decisions and all 129 alerts ([check](evidence/v2_rules_mode/README.md)).
-
-This 42-second video explains it:
-
-https://github.com/user-attachments/assets/3fb17a78-c043-4107-b4e5-d0fc084e87ad
+Version 1 used the four rules only and ran on three laptops. Its [video](https://github.com/user-attachments/assets/3fb17a78-c043-4107-b4e5-d0fc084e87ad), [technical guide](docs/GUIDE.md) and [evidence](evidence/README.md) are still here, and its rules still run inside version 2. Run through the version 2 stack, they still match the original answer key: all 1,990 decisions and all 129 alerts ([check](evidence/v2_rules_mode/README.md)).
 
 <details>
 <summary><b>The exact rules</b></summary>

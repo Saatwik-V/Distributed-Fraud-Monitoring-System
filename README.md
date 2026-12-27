@@ -17,7 +17,7 @@
 
 ## Watch it
 
-![The system explained in the first 35 seconds, then recordings of the live site: payments arriving, a mule ring being launched and caught, the group of accounts, the reasons, the results and the health page](docs/v2/media/fraud-monitor.webp)
+https://github.com/user-attachments/assets/9d5714ea-1b32-4798-a6f3-ea11e0c97332
 
 **[Open the demo](https://distributed-fraud-monitoring-system.streamlit.app/)** to try it yourself. The demo is always on and shows a recorded run. When the live system is on, it links there, and you can launch a fraud yourself.
 

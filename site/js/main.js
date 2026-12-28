@@ -7,6 +7,7 @@ import {connect} from './live.js';
 import {ring} from './ring.js';
 import {outage} from './outage.js';
 import {room} from './room.js';
+import {paging} from './paging.js';
 import {tour} from './tour.js';
 
 const root = document.documentElement;
@@ -21,11 +22,11 @@ if (!still) { const seen = new IntersectionObserver(es => es.forEach(e => { if (
 
 const water = createWater($('#water')); if (!water.ok) root.classList.add('no-gl');
 
-/* Depth: the page starts at the surface, sinks for the story and comes back up for the control room. */
+/* Depth: the page starts at the surface, sinks for the story and comes back up for the results. */
 const top = q => $(q).getBoundingClientRect().top;
 let lastY = scrollY, swell = 0;
 onFrame(dt => {
-  const h = innerHeight, down = ease(clamp(1 - (top('#detect') - h * .25) / (h * .7))), up = ease(clamp(1 - (top('#room') - h * .35) / (h * .6)));
+  const h = innerHeight, down = ease(clamp(1 - (top('#detect') - h * .25) / (h * .7))), up = ease(clamp(1 - (top('#results') - h * .35) / (h * .6)));
   const depth = down * (1 - up); water.depth = depth; water.dots = 1 - down * .62 - up * .2;
   swell += (clamp((scrollY - lastY) * .16, -9, 9) - swell) * Math.min(1, dt * 7); lastY = scrollY; water.swell = still ? 0 : swell;
   root.classList.toggle('deep', depth > .5); root.classList.toggle('moved', scrollY > 40);
@@ -42,6 +43,7 @@ const locate = () => {
 };
 addEventListener('scroll', locate, {passive: true}); locate();
 onFrame(dt => { const a = items[here]; bx.to = a.offsetLeft; bw.to = a.offsetWidth; bx.step(dt); bw.step(dt); blob.style.transform = `translateX(${bx.x}px)`; blob.style.width = bw.x + Math.min(26, Math.abs(bx.v) * .03) + 'px'; });
+paging(chapters);
 const menu = $('#dock-menu'), openMenu = on => { dock.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); };
 menu.onclick = () => openMenu(!dock.classList.contains('open'));
 addEventListener('pointerdown', e => { if (!e.target.closest('#dock')) openMenu(false); });
@@ -63,18 +65,18 @@ try {
   const day = new Date(data.status.updated_at + 'Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata'});
   /* The label tells the truth for the chapter on screen: three detectors and the failure tests are always recorded. */
   badge = () => {
-    const place = chapters[here]?.id, now = system.on && !['detect', 'break'].includes(place) && (place !== 'ring' || drawn) && (place !== 'flood' || flooded);
+    const place = chapters[here]?.id, now = system.on && !['detect', 'break', 'results'].includes(place) && (place !== 'ring' || drawn) && (place !== 'flood' || flooded);
     root.classList.toggle('live', now); const extra = document.createElement('span'); extra.textContent = now ? ', updating every few seconds' : ', ' + day;
     $('#source').replaceChildren(now ? 'Live' : 'Recorded run', extra);
   };
   badge();
   const guide = tour([
     {at: '#find', go: '#flood', place: [.67, 'low'], title: 'This is your lens.', text: 'Every speck is a payment. They look alike until the lens passes over a bad one. I will find one for you now.', run: () => setTimeout(lens.find, still ? 0 : 900)},
-    {at: '#dock', title: 'This shows where you are.', text: 'Jump to any part of the story from here. The control room is at the end, if you only want the data.'},
+    {at: '#dock', title: 'This shows where you are.', text: 'Jump to any part from here. The up and down arrow keys also move one page at a time.'},
+    {at: '#now', go: '#room', title: 'Ask it anything.', text: 'Each tile answers one question. Choose any payment and the reasons appear.'},
     {at: '#detect .stage', go: '#detect', place: [.19, 'low'], title: 'Follow one payment.', text: 'Keep scrolling here to see what each of the three detectors thinks of it.'},
     {at: '#attack-box', go: '#attack', place: [.84, 'top'], title: 'Try to commit a fraud.', text: 'Pick a crime and watch the decisions arrive. I have started one for you.', run: () => setTimeout(() => crime.replay('ring'), still ? 0 : 1100)},
-    {at: '#machine', go: '#break', title: 'Break the system.', text: 'Switch off any part. You will see how long it paused in our test, and whether any result changed.', run: () => setTimeout(() => cut.cut('worker'), still ? 0 : 1300)},
-    {at: '#now', go: '#room', title: 'Ask it anything.', text: 'Each tile answers one question. Choose any payment and the reasons appear. That is the whole tour.'},
+    {at: '#machine', go: '#break', title: 'Break the system.', text: 'Switch off any part. You will see how long it paused in our test, and whether any result changed. That is the whole tour.', run: () => setTimeout(() => cut.cut('worker'), still ? 0 : 1300)},
   ].slice(water.ok ? 0 : 1));
   if (!water.ok) $('#flood .lead').textContent = `This system checked ${$('#flood-count').textContent} payments between made-up accounts and stopped ${$('#flood-hidden').textContent} of them. See how it found them.`;
   root.classList.add('ready');

@@ -6,7 +6,6 @@ import shutil
 import sys
 import threading
 from datetime import datetime, timedelta, timezone
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import pandas as pd
@@ -34,11 +33,17 @@ def publish(folder: Path, name: str, rows: int, age=0):
     return len(scores)
 
 
+@pytest.fixture(autouse=True)
+def no_waiting(monkeypatch):
+    """Replies are shared for a second. These tests publish faster than that, so each one is made anew."""
+    monkeypatch.setattr(api.Answers, "get", lambda self, after, get=api.Answers.get: (self.forget(), get(self, after))[1])
+
+
 @pytest.fixture
 def site(tmp_path):
     sent = []
     launcher = api.Launcher(lambda events: sent.extend(events) or True, sleep=lambda s: None)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), api.handler(api.Live(str(tmp_path)), launcher, api.load_site(api.ROOT / "site")))
+    server = api.Server(("127.0.0.1", 0), api.handler(api.Live(str(tmp_path)), launcher, api.load_site(api.ROOT / "site")))
     threading.Thread(target=server.serve_forever, args=(.01,), daemon=True).start()
 
     def ask(path, method="GET", **headers):
@@ -121,3 +126,16 @@ def test_strange_cursors_are_ignored(site, after):
     count = publish(folder, "v-1", 20)
     from urllib.parse import quote
     assert len(ask("/api/run?after=" + quote(after))[1]["payments"]) == count
+
+
+def test_a_crowd_is_answered_from_one_copy(tmp_path):
+    publish(tmp_path, "v-1", 2000)
+    live, made = api.Live(str(tmp_path)), []
+    answer = live.answer
+    live.answer = lambda *a: made.append(1) or answer(*a)
+    answers = api.Answers(live, None)
+    get = api.Answers.get.__defaults__[0]  # the real one, without this file's shortcut
+    crowd = [threading.Thread(target=get, args=(answers, 0)) for _ in range(40)]
+    [t.start() for t in crowd]
+    [t.join() for t in crowd]
+    assert len(made) <= 2 and get(answers, 0)[0].startswith(b"{")

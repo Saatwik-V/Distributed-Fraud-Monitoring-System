@@ -96,7 +96,7 @@ export function room(data, facts) {
 
   // Tiles that can grow
   $$('[data-grow]', section).forEach(b => { b.onclick = () => { const tile = b.closest('.tile'), swap = () => { const on = tile.classList.toggle('big'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Make smaller' : 'Make bigger'; }; if (document.startViewTransition && !still) document.startViewTransition(swap); else swap(); }; });
-  if (mouse && !still) section.addEventListener('pointermove', e => { const t = e.target.closest('.tile'); if (t) { const b = t.getBoundingClientRect(); t.style.setProperty('--mx', e.clientX - b.left + 'px'); t.style.setProperty('--my', e.clientY - b.top + 'px'); } }, {passive: true});
+  if (mouse && !still) for (const area of [section, $('#results')]) area.addEventListener('pointermove', e => { const t = e.target.closest('.tile'); if (t) { const b = t.getBoundingClientRect(); t.style.setProperty('--mx', e.clientX - b.left + 'px'); t.style.setProperty('--my', e.clientY - b.top + 'px'); } }, {passive: true});
 
   const first = () => { const p = data.payments.filter(p => p.d === 2).at(-1) || data.payments.filter(p => p.d).at(-1) || data.payments.at(-1); if (p) choose(p); };
   refresh(); first();

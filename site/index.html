@@ -22,8 +22,8 @@
 </header>
 
 <nav id="dock" class="glass" aria-label="Chapters">
-  <button id="dock-menu" type="button" aria-expanded="false"><b id="dock-now">The flood</b><span id="dock-num">1 of 6</span></button>
-  <div class="items"><i class="blob" aria-hidden="true"></i><a href="#flood">The flood</a><a href="#detect">Three detectors</a><a href="#attack">Commit a fraud</a><a href="#ring">The ring</a><a href="#break">Break it</a><a href="#room">Control room</a></div>
+  <button id="dock-menu" type="button" aria-expanded="false"><b id="dock-now">The flood</b><span id="dock-num">1 of 7</span></button>
+  <div class="items"><i class="blob" aria-hidden="true"></i><a href="#flood">The flood</a><a href="#room">Control room</a><a href="#detect">Three detectors</a><a href="#attack">Commit a fraud</a><a href="#ring">The ring</a><a href="#break">Break it</a><a href="#results">Results</a></div>
   <button id="guide-open" type="button">Tour</button>
 </nav>
 
@@ -34,10 +34,22 @@
   <div class="intro">
     <h1 data-kinetic tabindex="-1">Fraud hides in the flood.</h1>
     <p class="lead">Each speck is one of <b id="flood-count"></b> <span id="flood-when">payments from a real run of this system</span>, using made-up accounts. <b id="flood-hidden"></b> of them were stopped. Move the lens to find them.</p>
-    <div class="acts"><button id="find" class="btn solid" type="button" data-pull>Find one for me</button><a class="btn" href="#detect" data-pull>See how it works</a><a class="btn quiet" href="#room">Skip to the control room</a></div>
+    <div class="acts"><button id="find" class="btn solid" type="button" data-pull>Find one for me</button><a class="btn" href="#room" data-pull>Open the control room</a><a class="btn quiet" href="#detect">See how it works</a></div>
     <p id="tally" role="status"></p>
   </div>
   <div id="catch" class="glass" role="status" hidden></div>
+</section>
+
+<section id="room">
+  <div class="head"><h2 data-kinetic tabindex="-1">The control room.</h2><p class="lead">Each tile answers one question. Choose any payment to see why it was allowed or stopped.</p></div>
+  <div class="bento">
+    <article class="tile" id="now"><header><h3>What is happening?</h3><button type="button" data-grow aria-expanded="false">Make bigger</button></header><div class="plot"><canvas id="now-chart" role="img" aria-label="Payments in the last 30 minutes by time and amount. The stopped ones are also in the list beside this chart."></canvas><div id="now-tip" class="tip" hidden></div></div>
+      <ul class="key"><li class="ok">Approved</li><li class="review">Sent for review</li><li class="block">Blocked</li></ul></article>
+    <article class="tile" id="sums"><h3 id="sums-title">The last 30 minutes</h3><dl><div><dt>Payments</dt><dd id="n-all"></dd></div><div><dt>Sent for review</dt><dd id="n-review"></dd></div><div><dt>Blocked</dt><dd id="n-block"></dd></div><div><dt>Typical wait</dt><dd id="n-time"></dd></div></dl></article>
+    <article class="tile" id="latest"><h3>What was stopped lately?</h3><ul id="stopped"></ul></article>
+    <article class="tile" id="why"><h3>Why this decision?</h3><p id="why-title"></p><div class="why-grid"><ul id="why-list"></ul><div class="trio" role="group" aria-label="Chance of fraud"><div><div class="gauge"></div><span>Habits</span></div><div><div class="gauge"></div><span>Links</span></div><div><div class="gauge"></div><span>Final score</span></div></div><dl id="why-facts"></dl></div></article>
+    <article class="tile" id="speed"><h3>Is it keeping up?</h3><div class="plot"><canvas id="speed-chart" role="img" aria-label="Seconds taken by each group of payments, compared with the 10 second limit"></canvas><div id="speed-tip" class="tip" hidden></div></div><p id="speed-say"></p></article>
+  </div>
 </section>
 
 <section id="detect" class="dark">
@@ -98,16 +110,10 @@
   <p class="foot">We also switched off a whole Azure machine without warning, and scoring paused for 163 seconds. Later the live system ran for 24 hours without a restart.</p>
 </section>
 
-<section id="room">
-  <div class="head"><h2 data-kinetic tabindex="-1">The control room.</h2><p class="lead">Each tile answers one question. Choose any payment to see why it was allowed or stopped.</p></div>
+<section id="results">
+  <div class="head"><h2 data-kinetic tabindex="-1">Back to the surface.</h2><p class="lead">You have seen how it works. Here is how well it works, and what it does not prove.</p></div>
   <div class="bento">
-    <article class="tile" id="now"><header><h3>What is happening?</h3><button type="button" data-grow aria-expanded="false">Make bigger</button></header><div class="plot"><canvas id="now-chart" role="img" aria-label="Payments in the last 30 minutes by time and amount. The stopped ones are also in the list beside this chart."></canvas><div id="now-tip" class="tip" hidden></div></div>
-      <ul class="key"><li class="ok">Approved</li><li class="review">Sent for review</li><li class="block">Blocked</li></ul></article>
-    <article class="tile" id="sums"><h3 id="sums-title">The last 30 minutes</h3><dl><div><dt>Payments</dt><dd id="n-all"></dd></div><div><dt>Sent for review</dt><dd id="n-review"></dd></div><div><dt>Blocked</dt><dd id="n-block"></dd></div><div><dt>Typical wait</dt><dd id="n-time"></dd></div></dl></article>
-    <article class="tile" id="latest"><h3>What was stopped lately?</h3><ul id="stopped"></ul></article>
-    <article class="tile" id="why"><h3>Why this decision?</h3><p id="why-title"></p><div class="why-grid"><ul id="why-list"></ul><div class="trio" role="group" aria-label="Chance of fraud"><div><div class="gauge"></div><span>Habits</span></div><div><div class="gauge"></div><span>Links</span></div><div><div class="gauge"></div><span>Final score</span></div></div><dl id="why-facts"></dl></div></article>
     <article class="tile" id="works"><h3>Does it work?</h3><p>Share of fraud flagged by each detector, and by all three.</p><div id="types" role="group" aria-label="Kind of fraud"></div><div id="bars"></div><p id="type-say" role="status"></p><p class="small" id="tested"></p></article>
-    <article class="tile" id="speed"><h3>Is it keeping up?</h3><div class="plot"><canvas id="speed-chart" role="img" aria-label="Seconds taken by each group of payments, compared with the 10 second limit"></canvas><div id="speed-tip" class="tip" hidden></div></div><p id="speed-say"></p></article>
     <article class="tile" id="limits"><h3>What does this not prove?</h3><p>The payments are made up and we designed the fraud, so these results show that the system works, not how it would do at a bank.</p><p>On a public dataset from IBM, the same approach did much worse. <a href="https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System/blob/main/evidence/v2_external/README.md">See that test</a></p></article>
     <article class="tile" id="more"><h3>Want to go deeper?</h3><ul><li><a href="https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System">Read the code</a></li><li><a href="https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System/blob/main/docs/v2/RESULTS.md">See the full results</a></li><li><a href="https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System/blob/main/evidence/v2_failures/README.md">Read the failure tests</a></li></ul></article>
   </div>

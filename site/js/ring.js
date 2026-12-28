@@ -54,7 +54,7 @@ export function ring(pays, water) {
       let ax = (hx - n.x) * 34 - n.vx * 5.5, ay = (hy - n.y) * 34 - n.vy * 5.5;
       if (joined) for (const l of links) { const o = l.a === n ? l.b : l.b === n ? l.a : null; if (o) { const [ox, oy] = home(o); ax += ((o.x - ox) - (n.x - hx)) * 7; ay += ((o.y - oy) - (n.y - hy)) * 7; } }
       else { ax += Math.sin(t * .9 + n.i * 2) * 30; ay += Math.cos(t * .7 + n.i) * 30; }
-      n.vx += ax * dt; n.vy += ay * dt; n.x += n.vx * dt; n.y += n.vy * dt;
+      n.vx += ax * dt; n.vy += ay * dt; n.x = clamp(n.x + n.vx * dt, n.r, W - n.r); n.y = clamp(n.y + n.vy * dt, n.r, H - n.r);
     }
     first = false;
     for (const n of nodes) n.g.setAttribute('transform', `translate(${n.x.toFixed(1)} ${n.y.toFixed(1)}) scale(${W < 560 ? .78 : 1})`);

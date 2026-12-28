@@ -29,8 +29,10 @@ export function flood(water, data) {
   section.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; move(e); water.ripple(e.clientX, e.clientY, 14); });
   /** Takes the lens to a payment that has not been found yet. */
   function find() {
-    const next = hidden.filter(h => !h.found).sort((a, b) => Math.hypot(at(a)[0] - x.x, at(a)[1] - y.x) - Math.hypot(at(b)[0] - x.x, at(b)[1] - y.x))
-      .find(h => at(h)[0] > 40 && at(h)[0] < innerWidth - 40) || hidden[0];
+    // On a wide screen, prefer one beside the words, so that the lens and its card do not cover them.
+    const words = innerWidth < 720 ? 0 : $('.glass', section).getBoundingClientRect().right + full();
+    const far = h => { const [px, py] = at(h); return Math.hypot(px - x.x, py - y.x) + (px < words ? 1e4 : 0) + (py < 90 || py > innerHeight - 130 ? 1e4 : 0); };
+    const next = hidden.filter(h => !h.found && at(h)[0] > 40 && at(h)[0] < innerWidth - 40).sort((a, b) => far(a) - far(b))[0] || hidden[0];
     if (!next) return;
     guided = next; touched = performance.now();
     if (still) { [x.x, y.x] = [x.to, y.to] = at(next); show(next); guided = null; water.lens = [x.x, y.x, full()]; water.draw(0); position(); }

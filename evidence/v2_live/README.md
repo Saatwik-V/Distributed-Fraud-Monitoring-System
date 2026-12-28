@@ -19,6 +19,26 @@ The Mac was also used for other work during its run, such as rendering video, so
 On Azure, disk use grew by 82 MB an hour, or about 2 GB a day. With 49 GB free, that is roughly three weeks before old logs and data
 would need clearing. Batches took longer than 10 s only in the first minutes after the start.
 
+## Checked against the truth
+
+The website replays two hours recorded on the Mac on 28 December 2026, from 11:40 to 13:40. The scoring job never sees which payments
+are fraud, so afterwards we compared its decisions with the generator's own labels. Attacks launched from the site are left out.
+
+| Fraud in the normal traffic | Stopped (review or block) |
+|---|---:|
+| Stolen account | 17 of 17 |
+| Mule ring | 30 of 35 |
+| Rapid burst | 25 of 29 |
+| Large amount | 3 of 3 |
+| Round trip | 0 of 3 |
+| **All** | **75 of 88 (85%)** |
+
+Of 5,829 honest payments, 38 were stopped by mistake, or 6.5 in every 1,000. The offline test says 86% and 6.3, so the live system
+does what the test promised. Two hours is a small sample, so single rows can differ by chance.
+
+We chose the time slot because a ring was due in it. An earlier recording stopped only 1 of 13 stolen-account payments, because the
+repeating traffic had made the thieves' phones familiar. The [interview guide](../../docs/v2/INTERVIEW.md#tell-me-about-a-hard-bug) explains the fix.
+
 ## Stopping and starting the server
 
 After the 24 hours the server was stopped and started once. The start command took 47 s. When we looked 3 minutes later, every part was running

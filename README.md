@@ -11,7 +11,8 @@
 <img src="https://img.shields.io/badge/PySpark-E25A1C?style=flat-square&logo=apachespark&logoColor=white" alt="PySpark">
 <img src="https://img.shields.io/badge/Apache_Iceberg-2a7de1?style=flat-square" alt="Apache Iceberg">
 <img src="https://img.shields.io/badge/HDFS-b58900?style=flat-square&logo=apachehadoop&logoColor=white" alt="HDFS">
-<img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit">
+<img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript">
+<img src="https://img.shields.io/badge/WebGL-990000?style=flat-square&logo=webgl&logoColor=white" alt="WebGL">
 
 </div>
 
@@ -19,7 +20,7 @@
 
 https://github.com/user-attachments/assets/9d5714ea-1b32-4798-a6f3-ea11e0c97332
 
-**[Open the demo](https://distributed-fraud-monitoring-system.streamlit.app/)** to try it yourself. The demo is always on and shows a recorded run. When the live system is on, it links there, and you can launch a fraud yourself.
+**[Open the demo](https://fraudwatch-sumukh.vercel.app/)** to try it yourself. It is always on, and a short tour shows you around. When the live system is running, the page shows live payments and you can launch a fraud. When it is not, the page replays a recorded run and says so.
 
 ## What it does
 
@@ -59,7 +60,7 @@ The same 5,000 payments were scored with and without each failure, and every sto
 
 That was on one computer ([report](evidence/v2_failures/README.md)). On three separate Azure machines we also switched one off without a shutdown, which took away a Kafka broker, a data node and half of the Spark workers at once. After a pause of 163 s the results were again identical ([report](evidence/v2_cluster/README.md)).
 
-The live system then ran on Azure for **24 hours without a restart**, and the page was up to date in all 1,391 checks. The first attempt had failed after 15 minutes and led to a memory fix ([report](evidence/v2_live/README.md)).
+The live system then ran **24 hours on Azure and 37 hours on a Mac without a restart**, and the page was up to date in all 3,527 checks. The first attempt had failed after 15 minutes and led to a memory fix ([report](evidence/v2_live/README.md)).
 
 ## How fast is it?
 
@@ -135,5 +136,5 @@ Version 1 used the four rules only and ran on three laptops. Its [video](https:/
 
 | | |
 |---|---|
-| [**Sumukh Shandilya**](https://github.com/Sumukh-2006) | Storage and compute backend (HDFS, Iceberg and the Spark executors), verifier, Spark SQL endpoint, dashboard |
+| [**Sumukh Shandilya**](https://github.com/Sumukh-2006) | Storage and compute backend (HDFS, Iceberg and the Spark executors), verifier, Spark SQL endpoint, website |
 | [**Shashank Keshava Murthy**](https://github.com/youngcaptainkeos) and [**V Saatwik**](https://github.com/Saatwik-V) | Streaming engine, Kafka ingestion and experiments |

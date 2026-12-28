@@ -18,7 +18,7 @@
 
 ## Watch it
 
-https://github.com/user-attachments/assets/9d5714ea-1b32-4798-a6f3-ea11e0c97332
+https://github.com/user-attachments/assets/9c18a133-2b41-4d8f-8da8-281041170a83
 
 **[Open the demo](https://fraudwatch-sumukh.vercel.app/)** to try it yourself. It is always on, and a short tour shows you around. When the live system is running, the page shows live payments and you can launch a fraud. When it is not, the page replays a recorded run and says so.
 

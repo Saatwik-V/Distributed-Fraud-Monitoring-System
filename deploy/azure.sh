@@ -32,10 +32,12 @@ allow_me() { # SSH only from the address this script runs on
     --destination-port-ranges 22 --source-address-prefixes "$me/32" -o none
 }
 
+answers() { curl -sf -m 8 "https://$SITE/api/health" | grep -q '"ok": true'; }  # an older version answers with a web page
+
 wait_site() {
   local began=$SECONDS
   for _ in $(seq 120); do
-    curl -sf -m 5 "https://$SITE/_stcore/health" >/dev/null && { echo "https://$SITE answers after $((SECONDS - began)) s"; return; }
+    answers && { echo "https://$SITE answers after $((SECONDS - began)) s"; return; }
     sleep 10
   done
   echo "The site did not answer within 20 minutes. Look at: deploy/azure.sh ssh journalctl -u fraud"; exit 1
@@ -60,7 +62,7 @@ case "${1:-}" in
   destroy) az group delete -n "$GROUP" --yes -o none; echo "Deleted everything in $GROUP." ;;
   status)
     vm show -d --query '{state:powerState, size:hardwareProfile.vmSize, ip:publicIps}' -o table 2>/dev/null || { echo "No machine exists."; exit 0; }
-    curl -sf -m 8 "https://$SITE/_stcore/health" >/dev/null && echo "https://$SITE is up" || echo "The site is not answering" ;;
+    answers && echo "https://$SITE is up" || echo "The site is not answering" ;;
   ssh) exec ssh -i "$KEY" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$HOME/.ssh/fraud_v2_hosts" \
          "azureuser@$(vm show -d --query publicIps -o tsv)" "${@:2}" ;;
   *) grep '^#  ' "$0"; exit 2 ;;

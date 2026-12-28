@@ -12,6 +12,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 STATUS = "import json;s=json.load(open('/snapshot/current/status.json'));print(json.dumps(s))"
+# Asks the website the way a visitor's browser does: the page, then its data.
+SITE = """import json,time,urllib.request as u
+t=time.time(); page=u.urlopen('http://localhost:8501/',timeout=10).read(); d=json.load(u.urlopen('http://localhost:8501/api/run',timeout=10))
+print(json.dumps({'site_ok': b'</html>' in page and d['kind']=='live' and len(d['payments'])>0, 'site_ms': round((time.time()-t)*1000)}))"""
 KEEP = ("updated_at", "latency_p50", "latency_p95", "batch_p50", "batch_p95", "executors", "rejected", "late_dropped", "last_payment")
 
 
@@ -25,6 +29,7 @@ def sample():
         status = json.loads(sh("docker", "exec", "fraud-web-1", "python3", "-c", STATUS))
         row.update({k: status.get(k) for k in KEEP})
         row["age_s"] = round((datetime.now(timezone.utc).replace(tzinfo=None) - datetime.fromisoformat(status["updated_at"])).total_seconds())
+        row.update(json.loads(sh("docker", "exec", "fraud-web-1", "python3", "-c", SITE) or '{"site_ok": false}'))
         row["restarts"] = {n: int(c) for n, c in (line.split() for line in sh(
             "docker", "inspect", "-f", "{{.Name}} {{.RestartCount}}", *sh("docker", "ps", "-aq", "--filter", "name=fraud-").split()
         ).splitlines())}
@@ -51,6 +56,7 @@ def report(path):
     print(json.dumps({
         "from": rows[0]["at"], "to": rows[-1]["at"], "hours": round(hours, 1), "samples": len(rows),
         "page_fresh_share": round(len(fresh) / len(rows), 4), "failed_samples": len(rows) - len(good),
+        "site_live_share": round(sum(r["site_ok"] for r in good) / len(good), 4) if "site_ok" in good[-1] else None,
         "restarts_at_end": sum(good[-1]["restarts"].values()),
         "batch_p95_first_tenth": over("batch_p95", good[:tenth]), "batch_p95_last_tenth": over("batch_p95", good[-tenth:]),
         "batch_p95_worst": max(r["batch_p95"] or 0 for r in good),

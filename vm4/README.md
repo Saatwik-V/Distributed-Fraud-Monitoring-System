@@ -1,5 +1,7 @@
 # VM4: Dashboard & Observability
 
+> This page describes version 1. The version 2 website is in [`site/`](../site), and `vm4/api.py` serves it with live data.
+
 VM4 is responsible for the interactive fraud monitoring dashboard, alert investigation workflows, and visualization of transaction processing results.
 
 The dashboard is built using **Streamlit**, **Pandas**, and **Plotly**. It supports both a demonstration mode using the supplied ground-truth datasets and a live mode that queries Apache Iceberg tables.

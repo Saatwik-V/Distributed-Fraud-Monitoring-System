@@ -102,3 +102,23 @@ def test_a_faster_rate_can_mean_more_customers_not_busier_ones():
     assert [r["amount"] for r in sent] == [5, 5, 5, 6, 6, 6]
     assert all(r["source_account"] // 1_000_000 == r["destination_account"] // 1_000_000 for r in sent)
     assert [rate_payment(rows, i, 1) for i in range(3)] == [rows[0], rows[1], rows[0]]
+
+
+def test_a_thief_has_a_new_phone_and_city_every_time_round(df):
+    """The file repeats every 14 days, which is also how long an account's phones and cities are remembered."""
+    row = df[df.fraud_pattern == "account_takeover"].iloc[0]
+    at = row.event_timestamp.to_pydatetime()
+    seen = df[df.source_account == row.source_account]
+    laps = [next(e for e in next_events(df, at + n * SPAN, at + n * SPAN - timedelta(seconds=1))
+                 if e["transaction_id"].endswith(row.transaction_id)) for n in range(1, 6)]
+    for before, after in zip(laps, laps[1:]):
+        assert before["device_id"] != after["device_id"] and before["location"] != after["location"]
+    assert not {e["device_id"] for e in laps} & set(df.device_id)
+    assert not {e["location"] for e in laps} & set(seen.location)
+
+
+def test_everyone_else_keeps_their_phone_and_city(df):
+    original = df.set_index("transaction_id")
+    for e in next_events(df, NOW, NOW - timedelta(seconds=60)):
+        row = original.loc[e["transaction_id"].split("-")[1]]
+        assert row.fraud_pattern == "account_takeover" or (row.device_id, row.location) == (e["device_id"], e["location"])

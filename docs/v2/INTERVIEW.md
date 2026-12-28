@@ -88,7 +88,7 @@ Spark master, then switched off a whole machine that held a Kafka broker, a data
 stayed the same each time. The machine cost a pause of 163 s, the driver and master 188 s. [Cluster](../../evidence/v2_cluster/README.md)
 
 **What happens to late payments?**
-Up to 1 minute late is accepted. Later than that is dropped, and the Health page counts the drops.
+Up to 1 minute late is accepted. Later than that is dropped, and the pipeline counts the drops.
 
 **How fast is it?**
 On one 4-core machine it keeps up with 500 payments a second: half are decided within 12.5 s, 95% within 19 s. 700 just misses our limit.
@@ -126,8 +126,14 @@ still for 8 minutes, until a join timed out and the job restarted. The log said 
 delayed it, so I took a heap dump. After 65 batches it held 139 Spark sessions and 136 cached plans, and following one of them showed a chain:
 each batch's plan pointed to the one before. Every batch registered a temporary view and never dropped it, and Spark copies the views into
 each session it makes for a cached query. Python objects that refer to each other in circles kept more alive. I drop the views, collect
-the circles after each batch, and a test fails without either. After 299 batches the driver held 4 sessions. The lesson: a job that runs
+the circles after each batch, and a test fails without either. After 299 batches the driver held 4 sessions. It then ran for 24 hours on Azure and 37 hours on a Mac without a restart. The lesson: a job that runs
 for ever needs a test that runs for hours.
+
+**The live system missed stolen accounts that the tests caught.** I compared a two-hour recording with the answer key. In normal
+traffic only 1 of 13 such payments was stopped, while the offline test says 98%. The replay repeats its file every 14 days, and an
+account's known phones are also remembered for 14 days, so the thief's phone was already "known" from the time before. The model was
+right and the traffic was wrong. The replay now gives each thief a new phone and city every time round. The lesson: check the
+running system against the truth, not only the model.
 
 ## Questions to ask yourself before the interview
 

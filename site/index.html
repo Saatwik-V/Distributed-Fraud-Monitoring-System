@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fraud Monitor: fraud hides in the flood</title>
+<meta name="description" content="A fraud detection system that decides on each payment within seconds, says why, and keeps its results correct when servers fail.">
+<meta name="theme-color" content="#dff1ee">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c6 8 10 12 10 18a10 10 0 0 1-20 0C6 14 10 10 16 2z' fill='%230b6370'/%3E%3C/svg%3E">
+<meta name="live" content="https://fraudwatch-sumukh.indiasouthcentral.cloudapp.azure.com">
+<link rel="preload" href="fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<canvas id="water" aria-hidden="true"></canvas>
+<a class="skip" href="#room">Skip to the control room</a>
+
+<header>
+  <a class="brand" href="#flood"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c6 8 10 12 10 18a10 10 0 0 1-20 0C6 14 10 10 16 2z"/></svg>Fraud Monitor</a>
+  <span id="source" class="glass"></span>
+</header>
+
+<nav id="dock" class="glass" aria-label="Chapters">
+  <button id="dock-menu" type="button" aria-expanded="false"><b id="dock-now">The flood</b><span id="dock-num">1 of 7</span></button>
+  <div class="items"><i class="blob" aria-hidden="true"></i><a href="#flood">The flood</a><a href="#room">Control room</a><a href="#detect">Three detectors</a><a href="#attack">Commit a fraud</a><a href="#ring">The ring</a><a href="#break">Break it</a><a href="#results">Results</a></div>
+  <button id="guide-open" type="button">Tour</button>
+</nav>
+
+<main>
+<p id="broken" class="glass" role="alert" hidden>The payment data did not load. Refresh the page to try again.</p>
+
+<section id="flood">
+  <div class="intro">
+    <h1 data-kinetic tabindex="-1">Fraud hides in the flood.</h1>
+    <p class="lead">Each speck is one of <b id="flood-count"></b> <span id="flood-when">payments from a real run of this system</span>, using made-up accounts. <b id="flood-hidden"></b> of them were stopped. Move the lens to find them.</p>
+    <div class="acts"><button id="find" class="btn solid" type="button" data-pull>Find one for me</button><a class="btn" href="#room" data-pull>Open the control room</a><a class="btn quiet" href="#detect">See how it works</a></div>
+    <p id="tally" role="status"></p>
+  </div>
+  <div id="catch" class="glass" role="status" hidden></div>
+</section>
+
+<section id="room">
+  <div class="head"><h2 data-kinetic tabindex="-1">The control room.</h2><p class="lead">Each tile answers one question. Choose any payment to see why it was allowed or stopped.</p></div>
+  <div class="bento">
+    <article class="tile" id="now"><header><h3>What is happening?</h3><p id="replay" hidden><span>Replaying 20 times faster</span><button type="button" aria-pressed="false">Pause</button></p><button type="button" data-grow aria-expanded="false">Make bigger</button></header><div class="plot"><canvas id="now-chart" role="img" aria-label="Payments in the last 30 minutes by time and amount. The stopped ones are also in the list beside this chart."></canvas><div id="now-tip" class="tip" hidden></div></div>
+      <ul class="key"><li class="ok">Approved</li><li class="review">Sent for review</li><li class="block">Blocked</li></ul></article>
+    <article class="tile" id="sums"><h3 id="sums-title">The last 30 minutes</h3><dl><div><dt>Payments</dt><dd id="n-all"></dd></div><div><dt>Sent for review</dt><dd id="n-review"></dd></div><div><dt>Blocked</dt><dd id="n-block"></dd></div><div><dt>Typical wait</dt><dd id="n-time"></dd></div></dl></article>
+    <article class="tile" id="latest"><h3>What was stopped lately?</h3><ul id="stopped"></ul></article>
+    <article class="tile" id="why"><h3>Why this decision?</h3><p id="why-title"></p><div class="why-grid"><ul id="why-list"></ul><div class="trio" role="group" aria-label="Chance of fraud"><div><div class="gauge"></div><span>Habits</span></div><div><div class="gauge"></div><span>Links</span></div><div><div class="gauge"></div><span>Final score</span></div></div><dl id="why-facts"></dl></div></article>
+    <article class="tile" id="speed"><h3>Is it keeping up?</h3><div class="plot"><canvas id="speed-chart" role="img" aria-label="Seconds taken by each group of payments, compared with the 10 second limit"></canvas><div id="speed-tip" class="tip" hidden></div></div><p id="speed-say"></p></article>
+  </div>
+</section>
+
+<section id="detect" class="dark">
+  <div class="pin">
+    <div class="says">
+      <h2 data-kinetic tabindex="-1">Three detectors look at every payment.</h2>
+      <ol>
+        <li class="step"><h3>Meet one payment.</h3><p><b data-fill="amount"></b> from account <span data-fill="from"></span> to account <span data-fill="to"></span>, at <span data-fill="time"></span>. Would you stop it?</p></li>
+        <li class="step"><h3>The rules see nothing wrong.</h3><p>Four fixed limits catch very large payments and rapid bursts. This one breaks none of them.</p></li>
+        <li class="step"><h3>Habits says it is probably fine.</h3><p>A trained model compares it with what this account normally does. It is <span data-fill="usual"></span> times the usual amount, but the model still gives only a <span data-fill="habits"></span> chance of fraud.</p></li>
+        <li class="step"><h3>Links sees the crime.</h3><p>A graph of who paid whom shows <span data-fill="group"></span> accounts passing money along together. The chance of fraud is <span data-fill="links"></span>.</p></li>
+        <li class="step"><h3>Blocked, <span data-fill="took"></span> seconds after it arrived.</h3><p>The three opinions become one score, <span data-fill="final"></span>, with the reasons attached. Rules and habits alone would have let this one through.</p></li>
+      </ol>
+    </div>
+    <div class="stage glass" aria-hidden="true">
+      <i class="start"></i>
+      <div class="station"><div class="gauge"></div><b>Rules</b><span>Fixed limits</span></div>
+      <div class="station"><div class="gauge"></div><b>Habits</b><span>Trained model</span></div>
+      <div class="station"><div class="gauge"></div><b>Links</b><span>Account graph</span></div>
+      <i class="end"></i>
+      <div id="drop"><b data-fill="amount"></b><span>Blocked</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="attack" class="dark">
+  <div class="head"><h2 data-kinetic tabindex="-1">Now you commit the fraud.</h2><p class="lead" id="attack-lead">Pick a crime. You will see the decisions the system really made, in the order it made them.</p></div>
+  <div class="duo">
+    <div class="crimes">
+      <button type="button" class="crime glass" data-attack="takeover" data-pull aria-pressed="false"><b>Stolen phone</b><span>One payment, 8 times the usual amount, from a new phone in a new city.</span></button>
+      <button type="button" class="crime glass" data-attack="large" data-pull aria-pressed="false"><b>Empty the account</b><span>Huge payments from one account within two minutes.</span></button>
+      <button type="button" class="crime glass" data-attack="burst" data-pull aria-pressed="false"><b>Rapid payments</b><span>Eight payments from one account within 40 seconds.</span></button>
+      <button type="button" class="crime glass" data-attack="ring" data-pull aria-pressed="false"><b>Mule ring</b><span>One account pays seven others, and each passes the money on.</span></button>
+    </div>
+    <div id="attack-box" class="glass"><p id="attack-said" role="status">Choose a crime to begin.</p><ul id="attack-feed"></ul></div>
+  </div>
+</section>
+
+<section id="ring" class="dark">
+  <div class="duo wide">
+    <div class="head"><h2 data-kinetic tabindex="-1">One by one, they look innocent.</h2>
+      <div class="switch glass" role="group" aria-label="How to show the accounts"><button type="button" data-join="0">One by one</button><button type="button" data-join="1">Joined up</button></div>
+      <p id="ring-note" class="lead" role="status"></p>
+      <ul class="key"><li class="ok">Approved</li><li class="review">Sent for review</li><li class="block">Blocked</li></ul></div>
+    <div id="ring-graph" class="glass"></div>
+  </div>
+</section>
+
+<section id="break" class="dark">
+  <div class="head"><h2 data-kinetic tabindex="-1">Go on, break it.</h2><p class="lead">The system runs in several parts, so it can lose some and carry on. Switch one off to see what happened when we did.</p></div>
+  <div id="machine" class="glass">
+    <canvas id="pipe" aria-hidden="true"></canvas>
+    <div class="rack"><h3>Queue</h3><p>Holds payments until they are read</p><button type="button" data-part="broker" aria-pressed="false">A Kafka broker</button><button type="button" data-part="duplicates" aria-pressed="false">Send every payment twice</button></div>
+    <div class="rack"><h3>Scoring</h3><p>Runs the three detectors</p><button type="button" data-part="worker" aria-pressed="false">A Spark worker</button><button type="button" data-part="driver" aria-pressed="false">The Spark driver</button><button type="button" data-part="master" aria-pressed="false">The Spark master</button></div>
+    <div class="rack"><h3>Storage</h3><p>Keeps every result</p><button type="button" data-part="datanode" aria-pressed="false">A data node</button><button type="button" data-part="namenode" aria-pressed="false">The NameNode</button></div>
+  </div>
+  <div id="out" class="glass" role="status"><div><h3 id="out-title">Everything is running.</h3><p id="out-text">Choose a part above.</p></div><dl><div><dt>Longest pause</dt><dd id="out-pause">–</dd></div><div><dt>Results changed</dt><dd id="out-wrong">–</dd></div></dl></div>
+  <p class="foot">We also switched off a whole Azure machine without warning, and scoring paused for 163 seconds. Later the live system ran for 24 hours on Azure and 37 hours on a Mac without a restart.</p>
+</section>
+
+<section id="results">
+  <div class="head"><h2 data-kinetic tabindex="-1">Back to the surface.</h2><p class="lead">You have seen how it works. Here is how well it works, and what it does not prove.</p></div>
+  <div class="bento">
+    <article class="tile" id="works"><h3>Does it work?</h3><p>Share of fraud flagged by each detector, and by all three.</p><div id="types" role="group" aria-label="Kind of fraud"></div><div id="bars"></div><p id="type-say" role="status"></p><p class="small" id="tested"></p></article>
+    <article class="tile" id="limits"><h3>What does this not prove?</h3><p>The payments are made up and we designed the fraud, so these results show that the system works, not how it would do at a bank.</p><p>On a public dataset from IBM, the same approach did much worse. <a href="https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System/blob/main/evidence/v2_external/README.md">See that test</a></p></article>
+    <article class="tile" id="more"><h3>Want to go deeper?</h3><ul><li><a href="https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System">Read the code</a></li><li><a href="https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System/blob/main/docs/v2/RESULTS.md">See the full results</a></li><li><a href="https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System/blob/main/evidence/v2_failures/README.md">Read the failure tests</a></li></ul></article>
+  </div>
+  <footer>Version 1 by Sumukh Shandilya, Shashank Keshava Murthy and V Saatwik. Version 2 by Sumukh Shandilya.</footer>
+</section>
+</main>
+
+<aside id="hello" class="glass" aria-label="Tour" hidden><p><b>First time here?</b> I can show you around in a few short steps.</p><div><button id="hello-yes" class="btn solid" type="button">Show me around</button><button id="hello-no" class="btn quiet" type="button">No thanks</button></div></aside>
+<div id="guide-ring" aria-hidden="true" hidden></div>
+<div id="guide" hidden>
+  <div id="guide-says" class="glass" role="dialog" aria-label="Tour" aria-describedby="guide-text" tabindex="-1">
+    <svg viewBox="0 0 64 74" aria-hidden="true"><path class="body" d="M32 3c13 17 24 27 24 42a24 24 0 0 1-48 0C8 30 19 20 32 3z"/><path class="shine" d="M17 44c0-8 4-14 9-20"/><circle cx="24" cy="45" r="7.5" fill="#fff"/><circle cx="41" cy="45" r="7.5" fill="#fff"/><g class="pupils"><circle cx="24" cy="45" r="3.6"/><circle cx="41" cy="45" r="3.6"/></g></svg>
+    <div id="guide-text" aria-live="polite"></div>
+    <div class="acts"><span id="guide-count"></span><button id="guide-end" type="button" class="btn quiet">End tour</button><button id="guide-back" type="button" class="btn">Back</button><button id="guide-next" type="button" class="btn solid">Next</button></div>
+  </div>
+</div>
+<noscript><p class="glass" style="margin:2rem;padding:1rem">This page needs JavaScript. The project is also described on <a href="https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System">GitHub</a>.</p></noscript>
+</body>
+</html>

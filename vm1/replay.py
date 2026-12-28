@@ -34,6 +34,24 @@ def _messages(rows: pd.DataFrame, shift: timedelta = timedelta(0), prefix: str =
     return rows.to_dict("records")
 
 
+def _new_thieves(rows: pd.DataFrame, df: pd.DataFrame, cycle: int) -> pd.DataFrame:
+    """Gives each account thief a phone and city the account has not seen.
+
+    The file repeats every 14 days, and an account's phones and cities are remembered for 14 days. Without
+    this, the thief's phone would already be known from the time before.
+    """
+    if "fraud_pattern" not in rows or not (stolen := rows.fraud_pattern == "account_takeover").any():
+        return rows
+    rows, everywhere = rows.copy(), sorted(df.location.unique())
+    for i in rows.index[stolen]:
+        account = rows.at[i, "source_account"]
+        known = set(df.location[df.source_account == account])
+        others = [c for c in everywhere if c not in known] or everywhere
+        rows.at[i, "location"] = others[(cycle + int(account)) % len(others)]
+        rows.at[i, "device_id"] += f"-{cycle}"
+    return rows
+
+
 def next_events(df: pd.DataFrame, now: datetime, last_sent: datetime) -> list:
     """Payments dated in (last_sent, now], reaching back at most 60 seconds."""
     since = max(last_sent, now - CATCH_UP)
@@ -44,7 +62,7 @@ def next_events(df: pd.DataFrame, now: datetime, last_sent: datetime) -> list:
         ts = df.event_timestamp
         first, last = ts.searchsorted(since - shift, "right"), ts.searchsorted(now - shift, "right")
         if last > first:
-            out += _messages(df.iloc[first:last], shift, f"L{cycle}-")
+            out += _messages(_new_thieves(df.iloc[first:last], df, cycle), shift, f"L{cycle}-")
     return out
 
 

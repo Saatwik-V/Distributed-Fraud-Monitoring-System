@@ -8,6 +8,7 @@ import {ring} from './ring.js';
 import {outage} from './outage.js';
 import {room} from './room.js';
 import {paging} from './paging.js';
+import {replay} from './replay.js';
 import {tour} from './tour.js';
 
 const root = document.documentElement;
@@ -61,6 +62,7 @@ try {
   const [data, facts] = await Promise.all([load('run'), load('facts')]);
   const system = {on: false, launch: null, launchNow: async () => null};
   const lens = flood(water, data), crime = attack(data, water, system), cut = outage(facts, water), control = room(data, facts);
+  const player = replay(data, control);
   detect(data, water); ring(demo(data.payments, 'ring'), water); let drawn = null, flooded = false;
   const day = new Date(data.status.updated_at + 'Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata'});
   /* The label tells the truth for the chapter on screen: three detectors and the failure tests are always recorded. */
@@ -86,7 +88,7 @@ try {
     // The first call can come before connect has returned.
     queueMicrotask(() => {
       // Just after a start there is too little to look through, so the flood stays recorded for the first minutes.
-      flooded = d.kind === 'live' && d.payments.length >= 300; lens.update(flooded ? d : data); control.update(d); if (switched) crime.mode(d.kind === 'live'); crime.update(d);
+      flooded = d.kind === 'live' && d.payments.length >= 300; lens.update(flooded ? d : data); control.update(d); player.live(d.kind === 'live'); if (switched) crime.mode(d.kind === 'live'); crime.update(d);
       const done = d.payments.filter(p => p.id.startsWith('SIM-ring')).at(-1), pays = done ? demo(d.payments, 'ring') : [];
       if (d.kind === 'live' && pays.length === 14 && drawn !== launchId(done)) { drawn = launchId(done); ring(pays, water); }
       if (d.kind !== 'live' && drawn) { drawn = null; ring(demo(data.payments, 'ring'), water); }

@@ -43,7 +43,7 @@
 <section id="room">
   <div class="head"><h2 data-kinetic tabindex="-1">The control room.</h2><p class="lead">Each tile answers one question. Choose any payment to see why it was allowed or stopped.</p></div>
   <div class="bento">
-    <article class="tile" id="now"><header><h3>What is happening?</h3><button type="button" data-grow aria-expanded="false">Make bigger</button></header><div class="plot"><canvas id="now-chart" role="img" aria-label="Payments in the last 30 minutes by time and amount. The stopped ones are also in the list beside this chart."></canvas><div id="now-tip" class="tip" hidden></div></div>
+    <article class="tile" id="now"><header><h3>What is happening?</h3><p id="replay" hidden><span>Replaying 20 times faster</span><button type="button" aria-pressed="false">Pause</button></p><button type="button" data-grow aria-expanded="false">Make bigger</button></header><div class="plot"><canvas id="now-chart" role="img" aria-label="Payments in the last 30 minutes by time and amount. The stopped ones are also in the list beside this chart."></canvas><div id="now-tip" class="tip" hidden></div></div>
       <ul class="key"><li class="ok">Approved</li><li class="review">Sent for review</li><li class="block">Blocked</li></ul></article>
     <article class="tile" id="sums"><h3 id="sums-title">The last 30 minutes</h3><dl><div><dt>Payments</dt><dd id="n-all"></dd></div><div><dt>Sent for review</dt><dd id="n-review"></dd></div><div><dt>Blocked</dt><dd id="n-block"></dd></div><div><dt>Typical wait</dt><dd id="n-time"></dd></div></dl></article>
     <article class="tile" id="latest"><h3>What was stopped lately?</h3><ul id="stopped"></ul></article>

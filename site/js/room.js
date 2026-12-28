@@ -15,7 +15,7 @@ const TYPES = {
 
 export function room(data, facts) {
   const section = $('#room'), HALF = 30 * 60e3;
-  let recent, now, chosen;
+  let recent, now, chosen, mine = false, listed = '';
   const refresh = () => {
     const span = Math.min(30, Math.round((Date.parse(data.status.updated_at + 'Z') - (data.payments[0]?.t || 0)) / 60e3));
     $('#sums-title').textContent = span < 30 ? `The last ${Math.max(1, span)} minutes` : 'The last 30 minutes';
@@ -23,10 +23,12 @@ export function room(data, facts) {
     const n = d => recent.filter(p => p.d === d).length;
     $('#n-all').textContent = recent.length.toLocaleString('en-IN'); $('#n-review').textContent = n(1); $('#n-block').textContent = n(2);
     $('#n-time').textContent = data.status.latency_p50 ? Math.round(data.status.latency_p50) + ' s' : '–';
-    const held = $('#stopped').contains(document.activeElement) && document.activeElement.dataset.id;
-    $('#stopped').replaceChildren(...data.payments.filter(p => p.d).reverse().slice(0, 14).map(p => el('li', {}, el('button', {type: 'button', 'data-id': p.id, onclick: () => choose(p)},
+    // The list is rebuilt only when it changes, so it does not move under the cursor.
+    const latest = data.payments.filter(p => p.d).reverse().slice(0, 14), ids = latest.map(p => p.id).join();
+    if (ids !== listed) { listed = ids; const held = $('#stopped').contains(document.activeElement) && document.activeElement.dataset.id;
+    $('#stopped').replaceChildren(...latest.map(p => el('li', {}, el('button', {type: 'button', 'data-id': p.id, onclick: () => { mine = true; choose(p); }},
       el('time', {text: clock(p.t).slice(0, 5)}), el('b', {text: rupees(p.amount)}), el('span', {class: 'mark ' + KIND[p.d], text: WORD[p.d]})))));
-    if (held) $(`#stopped [data-id="${CSS.escape(held)}"]`)?.focus({preventScroll: true});
+    if (held) $(`#stopped [data-id="${CSS.escape(held)}"]`)?.focus({preventScroll: true}); }
     $('#speed-say').textContent = !data.status.latency_p50 ? 'No payments have been decided since the system started.' : `Half of all payments are decided within ${data.status.latency_p50?.toFixed(0)} seconds and 95% within ${data.status.latency_p95?.toFixed(0)}. Payments are scored in groups, one group every 10 seconds.`;
   };
 
@@ -35,7 +37,7 @@ export function room(data, facts) {
   const px = (p, w) => 46 + (p.t - (now - HALF)) / HALF * (w - 58), py = (a, h) => 14 + (HI - clamp(Math.log10(a), LO, HI)) / (HI - LO) * (h - 42);
   chart.addEventListener('pointermove', e => { const b = chart.getBoundingClientRect(); pointer = [e.clientX - b.left, e.clientY - b.top]; });
   chart.addEventListener('pointerleave', () => { pointer = null; });
-  chart.addEventListener('click', e => { const b = chart.getBoundingClientRect(); pointer = [e.clientX - b.left, e.clientY - b.top]; look(); if (near) choose(near.p, true); });
+  chart.addEventListener('click', e => { const b = chart.getBoundingClientRect(); pointer = [e.clientX - b.left, e.clientY - b.top]; look(); if (near) { mine = true; choose(near.p, true); } });
   const look = () => { near = null; if (!pointer) return; let best = 26; for (const s of spots) { const d = Math.hypot(s.x - pointer[0], s.y - pointer[1]) - (s.p.d ? 9 : 0); if (d < best) { best = d; near = s; } } };
   onFrame((dt, t) => {
     const [c, w, h] = fit(chart); c.font = '500 12px Mona, sans-serif'; c.lineWidth = 1;
@@ -98,12 +100,13 @@ export function room(data, facts) {
   $$('[data-grow]', section).forEach(b => { b.onclick = () => { const tile = b.closest('.tile'), swap = () => { const on = tile.classList.toggle('big'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Make smaller' : 'Make bigger'; }; if (document.startViewTransition && !still) document.startViewTransition(swap); else swap(); }; });
   if (mouse && !still) for (const area of [section, $('#results')]) area.addEventListener('pointermove', e => { const t = e.target.closest('.tile'); if (t) { const b = t.getBoundingClientRect(); t.style.setProperty('--mx', e.clientX - b.left + 'px'); t.style.setProperty('--my', e.clientY - b.top + 'px'); } }, {passive: true});
 
-  const first = () => { const p = data.payments.filter(p => p.d === 2).at(-1) || data.payments.filter(p => p.d).at(-1) || data.payments.at(-1); if (p) choose(p); };
+  const first = () => { const p = data.payments.findLast(p => p.d) || data.payments.at(-1); if (p && p.id !== chosen?.id) choose(p); };
   refresh(); first();
   return {choose, update(d) {
     data = d; refresh();
-    // Keep what the visitor chose. If it has left the two hours, show the newest stopped payment instead.
-    const same = data.payments.find(p => p.id === chosen.id); if (same) chosen = same;
-    if (same) $$('#stopped button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === same.id)); else first();
+    // Follow the newest stopped payment until the visitor chooses one. Then keep that one.
+    if (!mine) first();
+    const same = data.payments.find(p => p.id === chosen?.id); if (same) chosen = same;
+    $$('#stopped button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === chosen?.id));
   }};
 }

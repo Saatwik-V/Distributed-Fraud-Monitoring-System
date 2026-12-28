@@ -3,16 +3,21 @@ import {$, $$, Spring, clamp, el, mouse, onFrame, rupees, still, WORD, KIND} fro
 import {place, speck} from './water.js';
 
 export function flood(water, data) {
-  const section = $('#flood'), tag = $('#catch'), tally = $('#tally'), all = data.payments.filter(p => !p.id.startsWith('SIM-'));
-  const hidden = all.filter(p => p.d).map(p => ({p, a: speck(p), found: false}));
+  const section = $('#flood'), tag = $('#catch'), tally = $('#tally');
+  let hidden = [];
   const x = new Spring(innerWidth * .68, 120, 18), y = new Spring(innerHeight * .5, 120, 18), r = new Spring(0, 140, 17);
   const full = () => clamp(innerWidth * .085, 62, 118);
   let guided = null, touched = 0, shown = null, until = 0, inside = true;
-  water.load(all);
-  $('#flood-count').textContent = all.length.toLocaleString('en-IN');
-  $('#flood-hidden').textContent = hidden.length;
-  const count = () => { const n = hidden.filter(h => h.found).length; tally.textContent = n === hidden.length ? `All ${n} found. The system found them within seconds.` : `${n} of ${hidden.length} found`; };
-  count();
+  const count = () => { const n = hidden.filter(h => h.found).length; tally.textContent = n === hidden.length ? `All ${n} found.` : `${n} of ${hidden.length} found`; };
+  /** New payments join the water. Those already found stay found. */
+  function update(d) {
+    const all = d.payments.filter(p => !p.id.startsWith('SIM-')), found = new Set(hidden.filter(h => h.found).map(h => h.p.id));
+    hidden = all.filter(p => p.d).map(p => ({p, a: speck(p), found: found.has(p.id)}));
+    water.load(all); $('#flood-count').textContent = all.length.toLocaleString('en-IN'); $('#flood-hidden').textContent = hidden.length;
+    $('#flood-when').textContent = d.kind === 'live' ? 'payments this system decided in the last two hours' : 'payments from a real run of this system';
+    count(); $('#find').hidden = !hidden.length;
+  }
+  update(data);
   const show = h => {
     h.found = true; shown = h; until = performance.now() + 5200; count();
     tag.replaceChildren(el('b', {text: rupees(h.p.amount)}), el('span', {class: 'mark ' + KIND[h.p.d], text: WORD[h.p.d]}), el('p', {text: h.p.why[0]}));
@@ -26,6 +31,7 @@ export function flood(water, data) {
   function find() {
     const next = hidden.filter(h => !h.found).sort((a, b) => Math.hypot(at(a)[0] - x.x, at(a)[1] - y.x) - Math.hypot(at(b)[0] - x.x, at(b)[1] - y.x))
       .find(h => at(h)[0] > 40 && at(h)[0] < innerWidth - 40) || hidden[0];
+    if (!next) return;
     guided = next; touched = performance.now();
     if (still) { [x.x, y.x] = [x.to, y.to] = at(next); show(next); guided = null; water.lens = [x.x, y.x, full()]; water.draw(0); position(); }
   }
@@ -62,5 +68,5 @@ export function flood(water, data) {
       if (Math.abs(s - was) > .002) l.style.fontVariationSettings = `"wght" ${Math.round(620 + s * 280)}, "wdth" ${Math.round(112 - s * 26)}`;
     });
   });
-  return {find};
+  return {find, update};
 }

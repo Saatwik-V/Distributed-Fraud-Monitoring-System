@@ -17,13 +17,17 @@ export function room(data, facts) {
   const section = $('#room'), HALF = 30 * 60e3;
   let recent, now, chosen;
   const refresh = () => {
+    const span = Math.min(30, Math.round((Date.parse(data.status.updated_at + 'Z') - (data.payments[0]?.t || 0)) / 60e3));
+    $('#sums-title').textContent = span < 30 ? `The last ${Math.max(1, span)} minutes` : 'The last 30 minutes';
     now = Date.parse(data.status.updated_at + 'Z'); recent = data.payments.filter(p => p.t >= now - HALF);
     const n = d => recent.filter(p => p.d === d).length;
     $('#n-all').textContent = recent.length.toLocaleString('en-IN'); $('#n-review').textContent = n(1); $('#n-block').textContent = n(2);
     $('#n-time').textContent = data.status.latency_p50 ? Math.round(data.status.latency_p50) + ' s' : '–';
+    const held = $('#stopped').contains(document.activeElement) && document.activeElement.dataset.id;
     $('#stopped').replaceChildren(...data.payments.filter(p => p.d).reverse().slice(0, 14).map(p => el('li', {}, el('button', {type: 'button', 'data-id': p.id, onclick: () => choose(p)},
       el('time', {text: clock(p.t).slice(0, 5)}), el('b', {text: rupees(p.amount)}), el('span', {class: 'mark ' + KIND[p.d], text: WORD[p.d]})))));
-    $('#speed-say').textContent = `Half of all payments are decided within ${data.status.latency_p50?.toFixed(0)} seconds and 95% within ${data.status.latency_p95?.toFixed(0)}. Payments are scored in groups, one group every 10 seconds.`;
+    if (held) $(`#stopped [data-id="${CSS.escape(held)}"]`)?.focus({preventScroll: true});
+    $('#speed-say').textContent = !data.status.latency_p50 ? 'No payments have been decided since the system started.' : `Half of all payments are decided within ${data.status.latency_p50?.toFixed(0)} seconds and 95% within ${data.status.latency_p95?.toFixed(0)}. Payments are scored in groups, one group every 10 seconds.`;
   };
 
   // What is happening now
@@ -94,6 +98,12 @@ export function room(data, facts) {
   $$('[data-grow]', section).forEach(b => { b.onclick = () => { const tile = b.closest('.tile'), swap = () => { const on = tile.classList.toggle('big'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Make smaller' : 'Make bigger'; }; if (document.startViewTransition && !still) document.startViewTransition(swap); else swap(); }; });
   if (mouse && !still) section.addEventListener('pointermove', e => { const t = e.target.closest('.tile'); if (t) { const b = t.getBoundingClientRect(); t.style.setProperty('--mx', e.clientX - b.left + 'px'); t.style.setProperty('--my', e.clientY - b.top + 'px'); } }, {passive: true});
 
-  refresh(); choose(data.payments.filter(p => p.d === 2).at(-1) || data.payments.filter(p => p.d).at(-1) || data.payments.at(-1));
-  return {refresh: () => { refresh(); if (!data.payments.includes(chosen)) { const same = data.payments.find(p => p.id === chosen.id); if (same) chosen = same; } }, choose};
+  const first = () => { const p = data.payments.filter(p => p.d === 2).at(-1) || data.payments.filter(p => p.d).at(-1) || data.payments.at(-1); if (p) choose(p); };
+  refresh(); first();
+  return {choose, update(d) {
+    data = d; refresh();
+    // Keep what the visitor chose. If it has left the two hours, show the newest stopped payment instead.
+    const same = data.payments.find(p => p.id === chosen.id); if (same) chosen = same;
+    if (same) $$('#stopped button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === same.id)); else first();
+  }};
 }

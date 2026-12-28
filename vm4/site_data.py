@@ -26,25 +26,30 @@ def _details(row) -> dict:
     }
 
 
+def payments(scores: pd.DataFrame) -> list:
+    """Every payment, oldest first, with details for the ones that were stopped or launched as a demo."""
+    out = []
+    if not len(scores):
+        return out
+    ms = {c: scores[c].astype("datetime64[ms]").astype("int64") for c in ("event_timestamp", "scored_at")}
+    for r in scores.assign(t=ms["event_timestamp"], at=ms["scored_at"]).sort_values(["t", "transaction_id"]).itertuples():
+        stopped, demo = r.final_decision != "APPROVE", r.transaction_id.startswith(DEMO)
+        p = {"id": r.transaction_id, "t": r.t, "at": r.at, "from": str(r.source_account), "to": str(r.destination_account),
+             "amount": round(r.amount, 2), "d": DECISIONS.index(r.final_decision),
+             "s": [round(float(x), 3) for x in (r.ml_score, r.graph_score, r.final_score)]}
+        if stopped or demo:
+            p |= {"why": json.loads(r.reasons), "took": round((r.scored_at - r.kafka_ts).total_seconds(), 1),
+                  "about": _details(r)}
+        out.append(p)
+    return out
+
+
 def run(scores: pd.DataFrame, status: dict, kind: str) -> dict:
-    """One snapshot: every payment, and details for the ones that were stopped or launched as a demo."""
-    payments = []
-    if len(scores):
-        for r in scores.sort_values(["event_timestamp", "transaction_id"]).itertuples():
-            stopped, demo = r.final_decision != "APPROVE", r.transaction_id.startswith(DEMO)
-            p = {"id": r.transaction_id, "t": int(r.event_timestamp.value // 10**6 if r.event_timestamp.unit == "ns"
-                                                  else r.event_timestamp.timestamp() * 1000),
-                 "from": str(r.source_account), "to": str(r.destination_account), "amount": round(r.amount, 2),
-                 "d": DECISIONS.index(r.final_decision), "s": [round(float(x), 3) for x in
-                                                               (r.ml_score, r.graph_score, r.final_score)]}
-            if stopped or demo:
-                p |= {"why": json.loads(r.reasons), "took": round((r.scored_at - r.kafka_ts).total_seconds(), 1),
-                      "about": _details(r)}
-            payments.append(p)
+    """One snapshot of the system, as the website reads it."""
     keep = ("updated_at", "latency_p50", "latency_p95", "batch_p50", "batch_p95", "executors", "rejected", "late_dropped",
             "model_version")
     return {"kind": kind, "status": {k: status[k] for k in keep if k in status}, "batches": status.get("batches", []),
-            "payments": payments}
+            "payments": payments(scores)}
 
 
 def facts() -> dict:

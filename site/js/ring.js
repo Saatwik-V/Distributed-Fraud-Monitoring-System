@@ -1,8 +1,10 @@
 /* Chapter 4. The ring as a set of springs you can pull. Unjoined, it is only a pile of ordinary payments. */
 import {$, $$, KIND, clamp, onFrame, rupees, still, svg, WORD} from './util.js';
 
-export function ring(data, water) {
-  const id = data.payments.filter(p => p.id.startsWith('SIM-ring')).at(-1)?.id.replace(/-\d+$/, ''), pays = data.payments.filter(p => id && p.id.startsWith(id));
+let stop = null;
+/** Draws one ring. Called again when a ring has just finished on the live system. */
+export function ring(pays, water) {
+  if (stop) { stop(); stop = null; }
   const section = $('#ring'), host = $('#ring-graph'), note = $('#ring-note');
   if (!pays.length) { section.hidden = true; return; }
   const names = [...new Set(pays.flatMap(p => [p.from, p.to]))], start = pays[0].from, end = pays.filter(p => p.from !== start)[0].to;
@@ -34,7 +36,7 @@ export function ring(data, water) {
     n.g.addEventListener('pointerup', drop); n.g.addEventListener('pointercancel', drop);
     n.g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); say(n); } });
   }
-  host.append(root);
+  host.replaceChildren(root);
   const set = on => {
     joined = on; host.classList.toggle('apart', !on); $$('[data-join]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.join === '1') === on));
     if (!on) { chosen = null; nodes.forEach(k => k.g.classList.remove('on')); }
@@ -42,7 +44,7 @@ export function ring(data, water) {
       : `${nodes.length} separate accounts making payments of ${rupees(Math.min(...pays.map(p => p.amount)))} to ${rupees(Math.max(...pays.map(p => p.amount)))}. All of them are far below the ₹50,000 limit.`;
   };
   $$('[data-join]').forEach(b => { b.onclick = () => set(b.dataset.join === '1'); }); set(true);
-  onFrame((dt, t) => {
+  stop = onFrame((dt, t) => {
     const w = host.clientWidth, h = host.clientHeight;
     if (w !== W || h !== H) { W = w; H = h; root.setAttribute('viewBox', `0 0 ${w} ${h}`); }
     for (const n of nodes) {

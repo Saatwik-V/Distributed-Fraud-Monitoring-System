@@ -57,6 +57,8 @@ body>header:before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;point
 .deep .brand{color:#eafaf8}
 #source{font-size:14px;padding:7px 15px;border-radius:99px}
 #source:empty{display:none}
+.live #source:before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#14a06f;animation:beat 2s infinite}
+@keyframes beat{50%{box-shadow:0 0 0 6px rgba(20,160,111,.22)}}
 #dock{position:fixed;z-index:40;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:99px}
 #dock{background:rgba(236,249,247,.9)}
 .deep #dock{background:rgba(12,66,77,.93)}

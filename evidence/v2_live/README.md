@@ -3,17 +3,17 @@
 Once a minute, a logger records whether the page is up to date, how long batches take, restarts, memory and disk
 (`deploy/soak.py`). Payments arrive at about one a second, on one 4-core machine in Azure and on a Mac.
 
-**The 24-hour run on Azure passed**: the page was never out of date and nothing restarted. The Mac's 7-day run is still going, so its
-column shows the results so far, read on 27 December 2026 at 14:46 UTC:
+**Both runs passed**: the page was never out of date and nothing restarted. The Mac's run was planned for 7 days. We ended it
+after 37 hours, on 28 December 2026, to move to the new website, so it shows nothing about problems that need days to appear.
 
 | | Azure | Mac |
 |---|---:|---:|
-| Planned length | 24 hours | 7 days |
-| Measured | 24.0 h, finished | 23.7 h so far |
-| Page under a minute old | 1,391 of 1,391 checks | 1,370 of 1,370 checks |
+| Planned length | 24 hours | 7 days, ended early |
+| Measured | 24.0 h | 36.9 h |
+| Page under a minute old | 1,391 of 1,391 checks | 2,136 of 2,136 checks |
 | Restarts | 0 | 0 |
-| 95% of batches took at most (first tenth of the run, last tenth) | 6.4 s, 6.4 s | 7.4 s, 8.4 s |
-| 95% of payments decided within (typical) | 14.2 s | 12.6 s |
+| 95% of batches took at most (first tenth of the run, last tenth) | 6.4 s, 6.4 s | 7.0 s, 4.0 s |
+| 95% of payments decided within (typical) | 14.2 s | 12.8 s |
 
 The Mac was also used for other work during its run, such as rendering video, so its batch times go up and down.
 On Azure, disk use grew by 82 MB an hour, or about 2 GB a day. With 49 GB free, that is roughly three weeks before old logs and data
@@ -36,7 +36,7 @@ released from memory. The cause and the fix are in the [interview guide](../../d
 
 The memory of each Spark worker rose at first, from about 1.7 GB to 2.2 GB of its 2.6 GB limit, and then levelled off. The largest
 part is the executor's heap, which is capped at 1 GB. On Azure the heap was full after about 17 hours, and in the last 6 hours the total grew by
-less than 15 MB. No process was killed. The 7-day run will show whether it stays there.
+less than 15 MB. No process was killed. On the Mac it also stayed level, from about the 15th hour to the end.
 
 ## Other checks on the live site
 
@@ -47,4 +47,4 @@ less than 15 MB. No process was killed. The 7-day run will show whether it stays
 | Looked for open ports from outside | Only 443, and 22 for the address that set it up |
 | Hourly clean-up on live tables | Finishes every hour, without interrupting scoring |
 
-The full log is `azure-24h.jsonl`. Sum it up with `python3 deploy/soak.py report evidence/v2_live/azure-24h.jsonl`.
+The full logs are `azure-24h.jsonl` and `mac-37h.jsonl`. Sum it up with `python3 deploy/soak.py report evidence/v2_live/azure-24h.jsonl`.

@@ -74,7 +74,7 @@ def load() -> Feed:
 def live_site_is_on() -> bool:
     """The live machine is switched on for demos only, so ask before offering a link to it."""
     try:
-        with urllib.request.urlopen(f"{LIVE_SITE}/_stcore/health", timeout=2) as reply:
+        with urllib.request.urlopen(f"{LIVE_SITE}/api/health", timeout=2) as reply:
             return reply.status == 200
     except (OSError, ValueError):
         return False

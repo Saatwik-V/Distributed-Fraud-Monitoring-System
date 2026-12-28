@@ -2,7 +2,8 @@ import {$, $$, Spring, clamp, ease, mouse, onFrame, scrollTo, still} from './uti
 import {createWater} from './water.js';
 import {flood} from './flood.js';
 import {detect} from './detect.js';
-import {attack} from './attack.js';
+import {attack, demo, launchId} from './attack.js';
+import {connect} from './live.js';
 import {ring} from './ring.js';
 import {outage} from './outage.js';
 import {room} from './room.js';
@@ -33,11 +34,11 @@ onFrame(dt => {
 });
 
 /* Dock: always shows where you are. */
-const dock = $('#dock'), items = $$('#dock a'), blob = $('#dock .blob'), bx = new Spring(0, 210, 21), bw = new Spring(60, 210, 21); let here = -1;
+const dock = $('#dock'), items = $$('#dock a'), blob = $('#dock .blob'), bx = new Spring(0, 210, 21), bw = new Spring(60, 210, 21); let here = -1, badge = () => {};
 const chapters = items.map(a => $(a.getAttribute('href')));
 const locate = () => {
   let k = 0; chapters.forEach((c, i) => { if (!c.hidden && c.getBoundingClientRect().top < innerHeight * .5) k = i; });
-  if (k !== here) { here = k; items.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); $('#dock-now').textContent = items[k].textContent; $('#dock-num').textContent = `${k + 1} of ${items.length}`; }
+  if (k !== here) { here = k; items.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); $('#dock-now').textContent = items[k].textContent; $('#dock-num').textContent = `${k + 1} of ${items.length}`; badge(); }
 };
 addEventListener('scroll', locate, {passive: true}); locate();
 onFrame(dt => { const a = items[here]; bx.to = a.offsetLeft; bw.to = a.offsetWidth; bx.step(dt); bw.step(dt); blob.style.transform = `translateX(${bx.x}px)`; blob.style.width = bw.x + Math.min(26, Math.abs(bx.v) * .03) + 'px'; });
@@ -56,20 +57,42 @@ if (mouse && !still) $$('[data-pull]').forEach(b => {
 
 try {
   const [data, facts] = await Promise.all([load('run'), load('facts')]);
-  const lens = flood(water, data); detect(data, water); const crime = attack(data, water); ring(data, water); const cut = outage(facts, water); room(data, facts);
-  $('#source').textContent = 'Recorded run'; const day = document.createElement('span'); day.textContent = ', ' + new Date(data.status.updated_at + 'Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata'}); $('#source').append(day);
+  const system = {on: false, launch: null, launchNow: async () => null};
+  const lens = flood(water, data), crime = attack(data, water, system), cut = outage(facts, water), control = room(data, facts);
+  detect(data, water); ring(demo(data.payments, 'ring'), water); let drawn = null, flooded = false;
+  const day = new Date(data.status.updated_at + 'Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata'});
+  /* The label tells the truth for the chapter on screen: three detectors and the failure tests are always recorded. */
+  badge = () => {
+    const place = chapters[here]?.id, now = system.on && !['detect', 'break'].includes(place) && (place !== 'ring' || drawn) && (place !== 'flood' || flooded);
+    root.classList.toggle('live', now); const extra = document.createElement('span'); extra.textContent = now ? ', updating every few seconds' : ', ' + day;
+    $('#source').replaceChildren(now ? 'Live' : 'Recorded run', extra);
+  };
+  badge();
   const guide = tour([
     {at: '#find', go: '#flood', place: [.67, 'low'], title: 'This is your lens.', text: 'Every speck is a payment. They look alike until the lens passes over a bad one. I will find one for you now.', run: () => setTimeout(lens.find, still ? 0 : 900)},
     {at: '#dock', title: 'This shows where you are.', text: 'Jump to any part of the story from here. The control room is at the end, if you only want the data.'},
     {at: '#detect .stage', go: '#detect', place: [.19, 'low'], title: 'Follow one payment.', text: 'Keep scrolling here to see what each of the three detectors thinks of it.'},
-    {at: '#attack-box', go: '#attack', place: [.84, 'top'], title: 'Try to commit a fraud.', text: 'Pick a crime and watch the decisions arrive. I have started one for you.', run: () => setTimeout(() => crime.play('ring'), still ? 0 : 1100)},
+    {at: '#attack-box', go: '#attack', place: [.84, 'top'], title: 'Try to commit a fraud.', text: 'Pick a crime and watch the decisions arrive. I have started one for you.', run: () => setTimeout(() => crime.replay('ring'), still ? 0 : 1100)},
     {at: '#machine', go: '#break', title: 'Break the system.', text: 'Switch off any part. You will see how long it paused in our test, and whether any result changed.', run: () => setTimeout(() => cut.cut('worker'), still ? 0 : 1300)},
     {at: '#now', go: '#room', title: 'Ask it anything.', text: 'Each tile answers one question. Choose any payment and the reasons appear. That is the whole tour.'},
   ].slice(water.ok ? 0 : 1));
   if (!water.ok) $('#flood .lead').textContent = `This system checked ${$('#flood-count').textContent} payments between made-up accounts and stopped ${$('#flood-hidden').textContent} of them. See how it found them.`;
   root.classList.add('ready');
+  Object.defineProperties(system, {on: {get: () => link?.on ?? false}, launch: {get: () => link?.launch ?? null}, launchNow: {value: name => link.launchNow(name)}});
+  let link = null;
+  link = connect(data, (d, fresh, switched) => {
+    // The first call can come before connect has returned.
+    queueMicrotask(() => {
+      // Just after a start there is too little to look through, so the flood stays recorded for the first minutes.
+      flooded = d.kind === 'live' && d.payments.length >= 300; lens.update(flooded ? d : data); control.update(d); if (switched) crime.mode(d.kind === 'live'); crime.update(d);
+      const done = d.payments.filter(p => p.id.startsWith('SIM-ring')).at(-1), pays = done ? demo(d.payments, 'ring') : [];
+      if (d.kind === 'live' && pays.length === 14 && drawn !== launchId(done)) { drawn = launchId(done); ring(pays, water); }
+      if (d.kind !== 'live' && drawn) { drawn = null; ring(demo(data.payments, 'ring'), water); }
+      badge(); if (fresh.length && !switched) water.ripple(innerWidth * Math.random(), innerHeight * .3, 3);
+    });
+  });
   if (location.hash && $(location.hash)) $(location.hash).scrollIntoView();
-  window.site = {data, water, lens, guide};
+  window.site = {water, system};
 } catch (e) {
   console.error(e); $('#broken').hidden = false;
 }

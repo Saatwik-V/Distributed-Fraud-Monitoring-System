@@ -90,16 +90,15 @@ flowchart TB
 
 ## Run it yourself
 
-Only the website, with the recorded run:
+Only the website, with the recorded run. Then open http://localhost:8000:
 
 ```bash
 git clone https://github.com/Sumukh-2006/Distributed-Fraud-Monitoring-System.git
 cd Distributed-Fraud-Monitoring-System
-pip install -r requirements.txt
-streamlit run vm4/dashboard/app.py
+python3 -m http.server -d site
 ```
 
-The whole live system, with Docker and about 12 GB of memory. Then open http://localhost:8501:
+The whole live system, with Docker and about 12 GB of memory. The same website then shows live data at http://localhost:8501:
 
 ```bash
 docker compose -f deploy/compose.yml up -d --build

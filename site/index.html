@@ -7,6 +7,7 @@
 <meta name="description" content="A fraud detection system that decides on each payment within seconds, says why, and keeps its results correct when servers fail.">
 <meta name="theme-color" content="#dff1ee">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c6 8 10 12 10 18a10 10 0 0 1-20 0C6 14 10 10 16 2z' fill='%230b6370'/%3E%3C/svg%3E">
+<meta name="live" content="https://fraudwatch-sumukh.indiasouthcentral.cloudapp.azure.com">
 <link rel="preload" href="fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="js/main.js"></script>
@@ -32,7 +33,7 @@
 <section id="flood">
   <div class="intro">
     <h1 data-kinetic tabindex="-1">Fraud hides in the flood.</h1>
-    <p class="lead">Each speck is one of <b id="flood-count"></b> payments from a real run of this system, using made-up accounts. <b id="flood-hidden"></b> of them were stopped. Move the lens to find them.</p>
+    <p class="lead">Each speck is one of <b id="flood-count"></b> <span id="flood-when">payments from a real run of this system</span>, using made-up accounts. <b id="flood-hidden"></b> of them were stopped. Move the lens to find them.</p>
     <div class="acts"><button id="find" class="btn solid" type="button" data-pull>Find one for me</button><a class="btn" href="#detect" data-pull>See how it works</a><a class="btn quiet" href="#room">Skip to the control room</a></div>
     <p id="tally" role="status"></p>
   </div>
@@ -63,11 +64,12 @@
 </section>
 
 <section id="attack" class="dark">
-  <div class="head"><h2 data-kinetic tabindex="-1">Now you commit the fraud.</h2><p class="lead">Pick a crime. You will see the decisions the system really made, in the order it made them.</p></div>
+  <div class="head"><h2 data-kinetic tabindex="-1">Now you commit the fraud.</h2><p class="lead" id="attack-lead">Pick a crime. You will see the decisions the system really made, in the order it made them.</p></div>
   <div class="duo">
     <div class="crimes">
       <button type="button" class="crime glass" data-attack="takeover" data-pull aria-pressed="false"><b>Stolen phone</b><span>One payment, 8 times the usual amount, from a new phone in a new city.</span></button>
       <button type="button" class="crime glass" data-attack="large" data-pull aria-pressed="false"><b>Empty the account</b><span>Huge payments from one account within two minutes.</span></button>
+      <button type="button" class="crime glass" data-attack="burst" data-pull aria-pressed="false"><b>Rapid payments</b><span>Eight payments from one account within 40 seconds.</span></button>
       <button type="button" class="crime glass" data-attack="ring" data-pull aria-pressed="false"><b>Mule ring</b><span>One account pays seven others, and each passes the money on.</span></button>
     </div>
     <div id="attack-box" class="glass"><p id="attack-said" role="status">Choose a crime to begin.</p><ul id="attack-feed"></ul></div>
@@ -101,7 +103,7 @@
   <div class="bento">
     <article class="tile" id="now"><header><h3>What is happening?</h3><button type="button" data-grow aria-expanded="false">Make bigger</button></header><div class="plot"><canvas id="now-chart" role="img" aria-label="Payments in the last 30 minutes by time and amount. The stopped ones are also in the list beside this chart."></canvas><div id="now-tip" class="tip" hidden></div></div>
       <ul class="key"><li class="ok">Approved</li><li class="review">Sent for review</li><li class="block">Blocked</li></ul></article>
-    <article class="tile" id="sums"><h3>The last 30 minutes</h3><dl><div><dt>Payments</dt><dd id="n-all"></dd></div><div><dt>Sent for review</dt><dd id="n-review"></dd></div><div><dt>Blocked</dt><dd id="n-block"></dd></div><div><dt>Typical wait</dt><dd id="n-time"></dd></div></dl></article>
+    <article class="tile" id="sums"><h3 id="sums-title">The last 30 minutes</h3><dl><div><dt>Payments</dt><dd id="n-all"></dd></div><div><dt>Sent for review</dt><dd id="n-review"></dd></div><div><dt>Blocked</dt><dd id="n-block"></dd></div><div><dt>Typical wait</dt><dd id="n-time"></dd></div></dl></article>
     <article class="tile" id="latest"><h3>What was stopped lately?</h3><ul id="stopped"></ul></article>
     <article class="tile" id="why"><h3>Why this decision?</h3><p id="why-title"></p><div class="why-grid"><ul id="why-list"></ul><div class="trio" role="group" aria-label="Chance of fraud"><div><div class="gauge"></div><span>Habits</span></div><div><div class="gauge"></div><span>Links</span></div><div><div class="gauge"></div><span>Final score</span></div></div><dl id="why-facts"></dl></div></article>
     <article class="tile" id="works"><h3>Does it work?</h3><p>Share of fraud flagged by each detector, and by all three.</p><div id="types" role="group" aria-label="Kind of fraud"></div><div id="bars"></div><p id="type-say" role="status"></p><p class="small" id="tested"></p></article>

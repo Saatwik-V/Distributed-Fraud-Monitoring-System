@@ -1,7 +1,7 @@
 /* When the live system is off, the control room plays the recording instead of standing still. */
 import {$, still} from './util.js';
 
-const SPEED = 20, SPAN = 45 * 60e3, HOLD = 10, STEP = 250;
+const SPEED = 20, SPAN = 90 * 60e3, HOLD = 10, STEP = 250;
 
 export function replay(data, control) {
   const bar = $('#replay'), button = $('button', bar), label = $('span', bar), all = data.payments;

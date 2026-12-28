@@ -129,6 +129,12 @@ each session it makes for a cached query. Python objects that refer to each othe
 the circles after each batch, and a test fails without either. After 299 batches the driver held 4 sessions. It then ran for 24 hours on Azure and 37 hours on a Mac without a restart. The lesson: a job that runs
 for ever needs a test that runs for hours.
 
+**The live system missed stolen accounts that the tests caught.** I compared a two-hour recording with the answer key. In normal
+traffic only 1 of 13 such payments was stopped, while the offline test says 98%. The replay repeats its file every 14 days, and an
+account's known phones are also remembered for 14 days, so the thief's phone was already "known" from the time before. The model was
+right and the traffic was wrong. The replay now gives each thief a new phone and city every time round. The lesson: check the
+running system against the truth, not only the model.
+
 ## Questions to ask yourself before the interview
 
 - Can I draw the path of one payment, naming what is stored at each step?

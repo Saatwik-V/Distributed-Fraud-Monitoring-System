@@ -145,7 +145,7 @@ services:
     volumes: ["snapshot:/snapshot:ro"]
     ports: ["127.0.0.1:${WEB_PORT:-8501}:8501"]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8501/_stcore/health', timeout=4)"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8501/api/health', timeout=4)"]
       interval: 30s
       retries: 3
 

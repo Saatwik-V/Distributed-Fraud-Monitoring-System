@@ -19,7 +19,7 @@ Nobody shares a login: each person signs in to their own account on their own co
    If the region is refused, choose one your account allows and set `AZURE_REGION` in the next step.
 5. Settings: `cp deploy/.env.example deploy/.env`, then set `SITE_NAME` to a name nobody else uses.
 6. Create: `deploy/azure.sh create`. It prints the address when the site answers.
-7. Look at it: `deploy/azure.sh status`. On the site, the Live page should say "Live" and count payments.
+7. Look at it: `deploy/azure.sh status`. The label at the top of the site should say "Live", and the numbers should change every few seconds.
 8. The previous owner runs `deploy/azure.sh destroy`, so their account stops paying.
 
 ## Publish a new version
@@ -32,6 +32,18 @@ deploy/azure.sh ssh "sudo systemctl restart fraud"
 ```
 
 It is deliberately not automatic: a cloud login stored in GitHub would be one more secret to protect, for a machine that is usually off.
+
+## The public website
+
+The files in `site/` are the whole website, so any static host can serve them. The public copy is on Vercel. It asks the live
+system for data at the address in the `live` tag at the top of `site/index.html`. Without an answer, it replays the recording in
+`site/data/`. If the live address changes, change that tag. Then publish:
+
+```bash
+vercel deploy --prod site
+```
+
+To replace the recording, run `deploy/save_run.sh` while the system is running, and publish again.
 
 ## Costs
 
